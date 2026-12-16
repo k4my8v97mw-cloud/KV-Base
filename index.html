@@ -1,0 +1,1185 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KV BASE</title>
+<style>
+:root{--bg:#101311;--p:#171d19;--p2:#202821;--line:#303b32;--txt:#edf2ed;--muted:#9aa79d;--g:#39a935;--o:#e5a13b;--r:#df5b55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px Segoe UI,Arial,sans-serif}.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:#141915;border-right:1px solid var(--line);padding:24px 15px;position:sticky;top:0;height:100vh}.brand{font-size:20px;font-weight:900;letter-spacing:2px;padding:8px 12px 30px}.brand b{color:var(--g)}.nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#aab5ac;padding:14px;border-radius:8px;margin:4px 0;cursor:pointer}.nav button.active,.nav button:hover{background:#233323;color:white;border-left:3px solid var(--g)}.sidefoot{position:absolute;bottom:24px;color:#829086;font-size:11px;padding:0 12px}.main{min-width:0}.top{height:72px;background:#121713;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;color:var(--muted)}.top strong{color:var(--txt);margin-left:12px}.content{max-width:1450px;margin:auto;padding:30px 34px}.head{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}.eyebrow{color:var(--g);font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}h1{font-size:28px;margin:5px 0}.sub{color:var(--muted)}h2{font-size:19px;margin:3px 0 12px}.btn{border:1px solid var(--line);background:var(--p2);color:var(--txt);padding:10px 14px;border-radius:8px;cursor:pointer}.primary{background:var(--g);border-color:var(--g);color:#071007;font-weight:700}.panel{background:var(--p);border:1px solid var(--line);border-radius:12px;overflow:hidden}.toolbar{display:flex;align-items:center;gap:10px;padding:15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.overview-toolbar{justify-content:space-between;gap:14px}
+.overview-toolbar-title{display:flex;align-items:center;gap:10px;min-width:0}
+.overview-toolbar-controls{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-left:auto}
+.overview-site-select{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#151e17;font-size:12px}
+.overview-site-select select{min-width:130px}
+.team-doctor-assignment{font-size:11px;color:#d9e7d8;font-weight:700;white-space:normal}
+@media(max-width:900px){.overview-toolbar-title,.overview-toolbar-controls{width:100%;justify-content:flex-start}.overview-toolbar-controls{margin-left:0}}
+.toolbar .label{font-weight:700;min-width:200px;text-align:center}.toolbar .spacer{flex:1}.days{padding:8px 14px}.day{display:grid;grid-template-columns:170px 1fr 100px 100px;gap:12px;align-items:center;padding:13px;border-bottom:1px solid #29332b;cursor:pointer;border-radius:7px;min-height:68px}.day:hover{background:var(--p2)}.day.before-start{opacity:.35;cursor:default}.day.before-start:hover{background:transparent}.day.today{background:#1b261d;border-left:3px solid var(--g)}.muted{color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--r);margin-right:10px}.dot.green{background:var(--g)}.dot.orange{background:var(--o)}.monthgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:12px}.weekday{text-align:center;color:var(--muted);font-size:11px;padding:7px}.cell{min-height:88px;border:1px solid var(--line);border-radius:7px;background:#1a211c;padding:8px;cursor:pointer}.cell.today{border-color:var(--g)}.cell.blank{border:0;background:none}.event{font-size:10px;background:#1d351d;color:#a5ef9e;padding:4px;border-radius:4px;margin-top:5px;display:block;overflow:hidden}.workshop{margin-top:20px;padding:18px 20px;background:var(--p);border:1px solid #3c573b;border-left:4px solid var(--g);border-radius:12px}.workhead{display:flex;justify-content:space-between;align-items:center}.workrow{display:flex;align-items:center;gap:20px;border-top:1px solid var(--line);padding:13px 4px}.workdate{width:65px;color:var(--g);font-weight:800}.workdate small{display:block;color:var(--muted);font-weight:400}.workdesc{flex:1}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.card{background:var(--p);border:1px solid var(--line);border-radius:11px;padding:20px;text-align:left;color:var(--txt);cursor:pointer}.card:hover{border-color:var(--g)}.card h3{margin:8px 0}.card p{color:var(--muted);margin:0}.back{margin-bottom:15px}.listrow{background:var(--p);padding:15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.modalbg{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:20px}.modalbg.show{display:grid}.modal{width:min(520px,100%);background:var(--p);border:1px solid var(--line);padding:23px;border-radius:12px}
+/* v58: Wachtagebuch-Dienstfenster mit Einsatzblöcken vollständig im sichtbaren Fenster halten */
+#modal.modalbg{place-items:start center;overflow-y:auto;overscroll-behavior:contain;padding:14px}
+#modal .modal{width:min(820px,100%);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;margin:0 auto}
+#modal .modal form{min-width:0}
+#modal .modal .actions{position:sticky;bottom:-1px;background:var(--p);padding:12px 0 2px;z-index:2}
+@media(max-width:620px){#modal.modalbg{padding:8px}#modal .modal{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:16px}}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}label{color:var(--muted);font-size:12px}input,select{background:#101511;border:1px solid var(--line);border-radius:7px;padding:10px;color:var(--txt)}.actions{display:flex;justify-content:end;gap:8px;margin-top:18px}
+ .employee-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-items:stretch}.employee-compact-row{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:12px;background:var(--p);border:1px solid var(--line);border-radius:11px;min-width:0;min-height:132px;transition:border-color .15s,background .15s}.employee-compact-row:hover{border-color:#526b52;background:#1a231c}.employee-compact-row.probation-complete{border-color:#527d4e;background:linear-gradient(135deg,#1b2b1d,#171f19)}.probation-pill{display:inline-block;font-size:10px;padding:3px 7px;border-radius:20px;background:#24452a;color:#b9efb2;border:1px solid #47764a}.employee-compact-main{display:flex;align-items:center;gap:10px;min-width:0}.employee-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#263628;color:#a6e5a0;display:grid;place-items:center;font-size:12px;font-weight:800}.employee-compact-copy{min-width:0}.employee-compact-name{font-size:13px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}.employee-compact-meta{display:flex;gap:4px 8px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:4px}.employee-compact-meta span{overflow-wrap:anywhere}.employee-compact-actions{display:flex;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:wrap}.employee-compact-row .btn{padding:5px 8px;font-size:11px}.employee-probation-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}.employee-probation-group{min-width:0;background:rgba(255,255,255,.012);border:1px solid var(--line);border-radius:11px;padding:12px}.employee-probation-group h3{margin:0 0 10px;font-size:13px}.employee-probation-group .employee-list{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.employee-leadership-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:12px}.employee-role-card{border-color:#718b4b;background:linear-gradient(135deg,#263321,#192019)}.employee-role-pill{display:inline-block;margin-top:4px;padding:3px 7px;border-radius:20px;background:#3a4b29;color:#d5e9ae;font-size:10px;font-weight:700}.employee-meta-lines{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.employee-meta-lines .employee-address-line{display:block;width:100%;overflow-wrap:anywhere}.employee-card-status{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.employee-compact-actions{padding-top:2px}.employee-role-options>div{display:flex;gap:18px;flex-wrap:wrap;padding:6px 0}.employee-location-options .employee-location-checks{display:flex;gap:18px;flex-wrap:wrap;padding:7px 0}.employee-location-options small{display:block;margin-top:3px}.employee-role-options .inline-check{color:var(--txt)}.employee-compact-extra{display:flex;gap:4px 10px;flex-wrap:wrap;color:var(--muted);font-size:10px;border-top:1px solid var(--line);padding-top:7px}.employee-card{background:var(--p);border:1px solid var(--line);border-radius:11px;padding:17px 19px}.employee-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.employee-top h3{margin:0 0 7px}.status-pill{display:inline-block;font-size:11px;padding:4px 8px;border-radius:20px}.status-pill.active{background:#1d3b20;color:#a6e5a0}.status-pill.inactive{background:#3a2927;color:#e6aaa1}.employee-details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}.employee-details div{display:grid;gap:5px}.employee-details small{color:var(--muted)}.employee-details b{font-size:13px;font-weight:600}.employee-details .wide{grid-column:1/-1}.employee-modal{max-height:90vh;overflow:auto}/* v50: Arztformular auf Desktop ohne internes Scrollen */
+.doctor-modal{width:min(920px,calc(100vw - 48px));max-height:none;overflow:visible;padding:17px 20px}
+.doctor-modal h2{margin:0 0 11px;font-size:20px}
+.doctor-modal #doctorForm>.form{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.doctor-modal #doctorAddressFields{grid-template-columns:minmax(0,2fr) minmax(75px,.7fr) minmax(95px,.9fr) minmax(0,1.3fr);gap:7px 10px}
+.doctor-modal .field{gap:3px;min-width:0}
+.doctor-modal label{font-size:11px}
+.doctor-modal input,.doctor-modal select,.doctor-modal textarea{padding:7px 9px;min-height:34px;font-size:13px}
+.doctor-modal textarea{min-height:48px;resize:vertical}
+.doctor-modal .address-preview{padding:6px 9px;min-height:32px}
+.doctor-modal .actions{margin-top:9px}
+@media(max-width:700px){
+ .doctor-modal{width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow-y:auto;padding:15px}
+ .doctor-modal #doctorForm>.form{grid-template-columns:1fr 1fr}
+ .doctor-modal #doctorAddressFields{grid-template-columns:1fr 1fr}
+}.inactive-employees{margin-top:20px;background:var(--p);border:1px solid var(--line);border-radius:11px;padding:15px 18px}.inactive-employees summary{cursor:pointer;font-weight:700;color:#c5cec6;list-style-position:inside}.inactive-employees[open] summary{margin-bottom:15px}.inactive-employees .employee-list{margin-top:12px}.birthday-count{font-size:24px;font-weight:800;color:var(--g);background:#1a281b;padding:8px 13px;border-radius:9px}@media(max-width:850px){.employee-details{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.employee-probation-columns{grid-template-columns:1fr}}@media(max-width:620px){.employee-top{align-items:flex-start;flex-direction:column}.employee-details{grid-template-columns:1fr 1fr}} .stats-toolbar{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:18px}.stats-toolbar h2{margin:6px 0}.year-picker{display:flex;align-items:center;gap:9px;white-space:nowrap}.year-picker input{width:95px}.stats-summary{display:flex;align-items:center;gap:15px;background:#1a281b;border:1px solid #3c573b;border-radius:11px;padding:18px 20px;margin-bottom:16px}.stats-number{font-size:32px;font-weight:800;color:var(--g)}.ranking-panel{background:var(--p);border:1px solid var(--line);border-radius:11px;padding:18px 20px}.ranking-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.ranking-heading h3{margin:0}.rank-row{display:flex;align-items:center;gap:13px;padding:11px 0;border-top:1px solid var(--line)}.rank-number{width:28px;height:28px;border-radius:7px;background:#243326;color:#a6e5a0;display:grid;place-items:center;font-weight:800}.rank-main{flex:1;min-width:0}.rank-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px}.rank-label span{color:var(--muted);font-size:12px;white-space:nowrap}.rank-track{height:7px;background:#273029;border-radius:10px;overflow:hidden}.rank-fill{height:100%;background:var(--g);border-radius:10px}.empty-stats{padding:24px 4px;color:var(--muted)}.stats-footnote{font-size:12px;line-height:1.55;color:var(--muted);margin-top:13px;max-width:900px}@media(max-width:620px){.stats-toolbar{align-items:flex-start;flex-direction:column}.rank-label{align-items:flex-start;flex-direction:column;gap:3px}} .doctor-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:13px;background:var(--p);border:1px solid var(--line);border-radius:10px}.doctor-tools .doctor-search{flex:1;min-width:220px;position:relative}.doctor-tools input{width:100%;padding:11px 13px 11px 36px}.doctor-tools .search-mark{position:absolute;left:12px;top:10px;color:var(--muted);font-size:16px}.doctor-tools select{min-width:180px;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px}.doctor-count{font-size:12px;color:var(--muted);white-space:nowrap}.doctor-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-items:stretch}.doctor-row{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:12px;background:var(--p);border:1px solid var(--line);border-radius:10px;min-width:0;min-height:112px;transition:border-color .15s,background .15s}.doctor-row:hover{border-color:#526b52;background:#1a231c}.doctor-main{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:9px;min-width:0}.doctor-avatar{width:34px;height:34px;border-radius:9px;background:#263628;color:#a6e5a0;display:grid;place-items:center;font-weight:800;font-size:12px}.doctor-copy{min-width:0}.doctor-name{font-size:13px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}.doctor-address{font-size:11px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.doctor-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.doctor-tag{font-size:9px;border:1px solid var(--line);border-radius:20px;padding:2px 6px;color:#b5c2b7}.doctor-actions{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap}.doctor-row .btn,.employee-compact-row .btn{padding:5px 8px;font-size:11px}.compact-note{font-size:10px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.doctor-empty{padding:20px;text-align:center;background:var(--p);border:1px dashed var(--line);border-radius:10px;color:var(--muted)}@media(max-width:620px){.doctor-list{grid-template-columns:1fr}.doctor-tools .doctor-search{min-width:100%}.doctor-tools select{flex:1}} .blocks-section{margin-top:22px;border-top:1px solid var(--line);padding-top:17px}.blocks-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.blocks-head h3{margin:5px 0}.blocks-head p{max-width:520px;line-height:1.45;margin:4px 0 12px}.block-card{background:#111712;border:1px solid #354337;border-radius:9px;padding:13px;margin:10px 0}.block-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#a6e5a0;font-weight:700}.block-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.block-fields .field.full{grid-column:1/-1}.block-fields input{width:100%}.block-remove{border:0;background:transparent;color:#dc8b83;cursor:pointer}.address-preview{font-size:12px;color:#aab8ac;background:#1a241b;padding:8px;border-radius:6px;min-height:32px}.blocks-empty{font-size:12px;color:var(--muted);padding:10px 2px}@media(max-width:850px){.app{grid-template-columns:190px 1fr}.content{padding:20px}.day{grid-template-columns:130px 1fr 70px}.day .state{display:none}}@media(max-width:700px){.employee-compact-row{grid-template-columns:1fr;gap:7px}.employee-compact-actions{justify-content:flex-start;padding-left:42px}.employee-compact-extra{padding-left:42px}}@media(max-width:620px){.app{display:block}.side{height:auto;position:static;padding:10px}.brand{padding:5px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto}.sidefoot{display:none}.top{height:52px;padding:0 15px}.content{padding:15px}.cards{grid-template-columns:1fr}.day{grid-template-columns:100px 1fr}.day .vehicle{display:none}.cell{min-height:60px;padding:4px}.monthgrid{gap:3px}}
+
+.record-modal{max-width:760px;max-height:88vh;overflow:auto}.record-card,.vehicle-card{background:var(--p);border:1px solid var(--line);border-radius:12px;padding:17px;margin:12px 0}.record-card-head,.vehicle-toolbar,.workhead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.record-card h3,.vehicle-card h3{margin:0 0 6px}.record-description{white-space:pre-wrap;line-height:1.5;color:#c5cec6;margin:13px 0 4px}.record-description ul{margin:8px 0;padding-left:22px}.record-extra,.vehicle-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}.record-extra span,.vehicle-metrics>div{display:flex;flex-direction:column;gap:4px;padding:10px;background:rgba(255,255,255,.025);border-radius:8px}.record-extra small,.vehicle-metrics small{color:var(--muted);font-size:11px}.record-extra b,.vehicle-metrics b{font-size:13px;overflow-wrap:anywhere}.vehicle-toolbar{margin:4px 0 16px}.vehicle-toolbar h2,.workhead h2{margin:0 0 5px}.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}.mileage-history{margin-top:20px}.mileage-history details{border-top:1px solid var(--line);padding:12px 0}.mileage-history summary{cursor:pointer;font-weight:650}.mileage-history .listrow{display:flex;justify-content:space-between;padding:8px 12px}.record-modal textarea{width:100%;resize:vertical}.record-modal .field{min-width:0}
+
+
+.vehicle-layout,.workshop-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start;width:100%;margin-top:16px}.workshop-list{min-width:0}.workshop-list .record-card{margin:0 0 10px}.workshop-history{background:var(--p);border:1px solid var(--line);border-radius:11px;padding:15px;position:sticky;top:14px;min-width:0}.workshop-history h3{margin:0 0 6px}.workshop-history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-top:1px solid var(--line);font-size:12px}.workshop-history-row>div{min-width:0}.workshop-history-row b{display:block;margin-bottom:4px}.module-content{display:block;min-width:0}.module-content>.card{margin-bottom:12px}.vehicle-list{min-width:0}.vehicle-row{padding:15px 4px;border-bottom:1px solid var(--line)}.vehicle-row:first-child{border-top:1px solid var(--line)}.vehicle-row-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.vehicle-row-head h3{margin:0;font-size:16px}.vehicle-row-data{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}.vehicle-row-data>div{display:flex;flex-direction:column;gap:4px;min-width:0}.vehicle-row-data small{color:var(--muted);font-size:11px}.vehicle-row-data b{font-size:13px;overflow-wrap:anywhere}.vehicle-damages{margin-top:5px;font-size:12px}.vehicle-damages summary,.history-vehicle summary{cursor:pointer;color:var(--accent)}.vehicle-damages ul{padding-left:18px;margin:8px 0}.vehicle-damages li{margin:6px 0;line-height:1.4}.vehicle-history-panel{background:var(--p);border:1px solid var(--line);border-radius:11px;padding:15px;position:sticky;top:14px}.vehicle-history-panel h3{margin:0 0 5px}.history-vehicle{border-top:1px solid var(--line);padding:11px 0}.history-vehicle summary{display:flex;justify-content:space-between;gap:8px;font-weight:650}.history-entry{display:flex;justify-content:space-between;gap:8px;padding:7px 4px;font-size:12px}.history-entry b{white-space:nowrap}@media(max-width:1050px){.vehicle-layout,.workshop-layout{grid-template-columns:minmax(0,1fr) 270px}.vehicle-history-panel,.workshop-history{position:static}}@media(max-width:760px){.vehicle-layout,.workshop-layout{grid-template-columns:1fr}.vehicle-history-panel,.workshop-history{position:static}.vehicle-row-data{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.vehicle-toolbar{flex-direction:column}.vehicle-row-head{align-items:flex-start;flex-direction:column}.vehicle-row-data{grid-template-columns:1fr 1fr}}
+
+
+.team-overview{padding:5px 8px;max-width:1100px;margin:0 auto}.team-overview-group{margin:0 0 9px;border:1px solid var(--line);border-radius:6px;overflow:hidden}.team-overview-grouphead{display:flex;align-items:center;gap:12px;padding:6px 9px;background:var(--p2);font-size:12px}.team-overview-grouphead span{color:var(--muted)}.team-overview-grouphead small{margin-left:auto;color:var(--muted)}.team-overview-compact{display:grid;gap:1px}.team-overview-compactrow{display:grid;grid-template-columns:78px minmax(110px,1.1fr) 92px minmax(130px,1fr) auto;align-items:center;gap:8px;padding:4px 8px;font-size:11px;border-top:1px solid var(--line)}.team-overview-compactrow .btn{padding:3px 7px;font-size:10px}.vacation-group{border-color:#806b37}.vacation-group .team-overview-grouphead{background:#332d1d}@media(max-width:760px){.team-overview-compactrow{grid-template-columns:70px 1fr auto}.team-overview-compactrow span:nth-of-type(2),.team-overview-compactrow span:nth-of-type(3){grid-column:2}.team-overview-compactrow .btn{grid-column:3;grid-row:1/4}.overview-site-filter{flex-wrap:wrap}}.team-calendar{padding:16px}
+.team-calendar-panel{padding:0}
+.team-calendar-collapse-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}
+.team-calendar-collapse-head b{font-size:13px}
+.team-calendar-collapse-head .btn{font-size:11px;padding:6px 10px}
+#teamCalendarContent[hidden]{display:none}
+#teamCalendarContent .toolbar{padding:12px 14px 0}
+#teamCalendarContent .team-calendar{padding:12px 14px 16px}
+.team-overview{padding:6px 10px;max-width:980px;margin:0 auto}.team-overview-day{display:grid;grid-template-columns:105px minmax(0,1fr);gap:8px;padding:7px 3px;border-bottom:1px solid var(--line)}.team-overview-date{font-weight:800}.team-overview-date small{display:block;color:var(--o);font-weight:500;font-size:10px}.team-overview-entries{display:grid;gap:6px}.team-overview-entry{display:grid;grid-template-columns:minmax(110px,1fr) minmax(105px,1fr) minmax(75px,.65fr) auto;align-items:center;gap:6px;padding:5px 7px;background:var(--p2);border-radius:5px;font-size:12px}.team-cal-shift{border:0;color:var(--txt);text-align:left;cursor:pointer}.team-cal-shift:hover{outline:1px solid var(--g)}@media(max-width:700px){.team-overview-day{grid-template-columns:1fr}.team-overview-entry{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:6px}.team-overview-entry .btn{grid-column:2}}.team-cal-head,.team-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.team-cal-head{margin-bottom:7px}.team-cal-head span{text-align:center;color:var(--muted);font-weight:700;padding:8px}.team-cal-empty{min-height:84px}.team-cal-day{min-width:0;min-height:94px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;background:var(--p2);border:1px solid var(--line);border-radius:8px;color:var(--txt)}.team-cal-day.has-shift{border-color:#477b46}.team-cal-day.active{border-color:var(--g);background:#202d22}.team-cal-date{width:100%;text-align:left;background:transparent;border:0;color:var(--txt);font-weight:800;padding:2px 3px;cursor:pointer}.team-cal-shift{font-size:11px;line-height:1.3;padding:3px 5px;background:#29402b;border-radius:4px;overflow-wrap:anywhere}.team-shift-choices{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.team-shift-choices button{font-size:10px;padding:5px 6px;border-radius:5px;border:1px solid #547a50;background:#17231a;color:#d9f0d7;cursor:pointer}.team-shift-choices button:hover{background:#31552f;border-color:var(--g)}.team-shift-choices button:disabled{opacity:.35;cursor:default}.team-vehicle-choices{margin-top:4px;padding:6px;background:#17231a;border:1px solid #547a50;border-radius:6px}.team-vehicle-choices small{display:block;color:#b8cbb8;font-size:9px;margin-bottom:5px}.team-vehicle-choices>div{display:flex;flex-wrap:wrap;gap:3px}.team-vehicle-choices button{font-size:9px;padding:5px 6px;border-radius:4px;border:1px solid #547a50;background:#263a29;color:#e0eee0;cursor:pointer}.team-vehicle-choices button.no-vehicle{border-color:#657166;background:#252d27}.inline-check{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;color:var(--muted)}.inline-check input{accent-color:var(--accent)}
+.team-vehicle-choices button.team-back{margin-top:5px;padding:2px 4px;background:transparent;border:0;color:#aab8ac;text-decoration:underline}.team-cal-holiday{font-size:9px;color:var(--o);line-height:1.2}.team-calendar select{max-width:260px}.coverage-check{margin-top:14px;border:1px solid #806b37;background:#282519;border-radius:9px;padding:12px 14px}.coverage-check.ok{border-color:#416b45;background:#19251b}.coverage-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.coverage-head strong{font-size:13px}.coverage-count{font-size:12px;color:#e4c879}.coverage-check.ok .coverage-count{color:#a7d6a5}.coverage-details{margin-top:9px;display:grid;gap:5px}.coverage-missing{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:#171d18;border-radius:5px;font-size:12px}.coverage-missing b{min-width:84px}.coverage-missing span{color:#e4c879}.coverage-foot{font-size:11px;color:var(--muted);margin-top:8px}@media(max-width:700px){.team-cal-grid,.team-cal-head{gap:3px}.team-cal-day{min-height:72px;padding:4px}.team-cal-shift{font-size:9px}.team-shift-choices button{font-size:9px;padding:4px}.team-cal-empty{min-height:65px}}
+.btn.danger{border-color:rgba(220,80,80,.55);color:#ff8585}.btn.danger:hover{background:rgba(220,80,80,.12)}
+
+.site-filter-box{display:flex;align-items:center;gap:12px;padding:8px 11px;border:1px solid var(--line,#344238);border-radius:8px;background:rgba(80,110,85,.10);flex-wrap:wrap}
+.site-filter-box b{font-size:12px;color:var(--muted);margin-right:2px}
+.site-filter-box label{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+.site-filter-box input{accent-color:var(--accent,#8eaf72)}
+.event.in-progress{border-left:3px solid #d6a64b;background:rgba(214,166,75,.12);color:#e8c77d}.event.complete{border-left:3px solid #6fae75}
+.dot.orange{background:#d6a64b}
+
+.team-overview-columns{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start;padding:8px 0;width:100%;max-width:none;margin:0}
+.team-overview-columns>.team-overview{max-width:none;width:100%;padding:0;margin:0;min-width:0}
+.team-overview-doctors{min-width:0;max-width:100%;overflow:hidden}
+.team-overview-doctors .doctor-planner{margin:0;padding:9px}
+.team-overview-doctors .doctor-planner-head{align-items:flex-start;flex-wrap:wrap}
+.team-overview-doctors .doctor-planner-grid{grid-template-columns:minmax(0,1fr);gap:6px;overflow:visible;padding-bottom:0}
+.team-overview-doctors .doctor-planner-day{min-width:0;padding:7px}
+.vacation-details{margin-top:9px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.012);padding:8px 11px}
+.vacation-details>summary{cursor:pointer;color:var(--muted);font-size:11px;font-weight:700;list-style-position:inside}
+.vacation-details[open]>summary{margin-bottom:9px;color:var(--txt)}
+.vacation-details .team-overview-vacation{max-width:100%;padding:0}
+.vacation-details .team-overview-group{margin:0}
+@media(max-width:760px){.team-overview-doctors .doctor-planner-grid{grid-template-columns:1fr}}
+
+.team-overview-columns .team-overview-group{margin-bottom:8px}
+.team-overview-columns .team-overview-compactrow{grid-template-columns:58px minmax(100px,1fr) 72px minmax(120px,1fr) auto;gap:8px;padding:6px 8px;font-size:11px}
+.team-overview-columns .vacation-compactrow{grid-template-columns:minmax(0,1fr) auto!important;gap:4px 8px;padding:8px!important;align-items:start}
+.team-overview-columns .vacation-compactrow span:nth-of-type(1),.team-overview-columns .vacation-compactrow b,.team-overview-columns .vacation-compactrow span:nth-of-type(2),.team-overview-columns .vacation-compactrow span:nth-of-type(3){grid-column:1;white-space:normal;overflow-wrap:anywhere}
+.team-overview-columns .vacation-compactrow span:nth-of-type(1){font-weight:700;color:var(--txt)}
+.team-overview-columns .vacation-compactrow .btn{grid-column:2;grid-row:1/5;align-self:start}
+@media(max-width:1050px){.team-overview-columns{grid-template-columns:minmax(0,1fr) 300px}}
+@media(max-width:760px){.team-overview-columns{grid-template-columns:1fr}.team-overview-columns .team-overview-compactrow{grid-template-columns:70px minmax(0,1fr) 80px auto;gap:6px}}
+
+
+.team-overview-dategroup{margin:0 0 12px;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.team-overview-datehead{padding:7px 10px;background:var(--p2);font-size:13px;font-weight:800;border-bottom:1px solid var(--line)}
+.team-overview-dategroup .team-overview-group{margin:0;border:0;border-radius:0;border-bottom:1px solid var(--line)}
+.team-overview-dategroup .team-overview-group:last-child{border-bottom:0}
+
+
+/* Einheitliche Spalten für Schicht- und Fahrzeugüberschriften */
+.team-overview-dategroup .team-overview-grouphead{
+  display:grid;
+  grid-template-columns:minmax(150px, 1fr) 100px 110px;
+  align-items:center;
+  column-gap:12px;
+  min-height:34px;
+}
+.team-overview-dategroup .team-overview-grouphead b{
+  display:block;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.team-overview-dategroup .team-overview-grouphead span{
+  display:block;
+  width:100px;
+  text-align:left;
+  white-space:nowrap;
+}
+.team-overview-dategroup .team-overview-grouphead small{
+  margin:0;
+  text-align:right;
+  white-space:nowrap;
+}
+@media(max-width:560px){
+  .team-overview-dategroup .team-overview-grouphead{
+    grid-template-columns:minmax(100px,1fr) 75px auto;
+    column-gap:7px;
+  }
+  .team-overview-dategroup .team-overview-grouphead span{width:75px}
+}
+
+
+.month-nav-control{display:inline-flex;align-items:center;gap:5px}
+.month-nav-control input[type="month"]{min-width:145px}
+.month-nav-arrow{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:23px;line-height:1}
+.month-nav-arrow:hover{border-color:var(--g);color:var(--g)}
+.overview-week-nav{display:inline-flex;align-items:center;gap:7px;margin-left:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.overview-week-nav .btn{min-width:30px;width:30px;height:30px;padding:0;line-height:1;font-size:20px}
+.overview-week-nav .btn:disabled{opacity:.3;cursor:not-allowed}
+.overview-week-nav #overviewToday{width:auto;min-width:48px;padding:0 9px;font-size:11px;font-weight:700}
+
+
+
+
+.team-overview-dategroup .team-overview-compactrow{
+  grid-template-columns:78px minmax(110px,1.1fr) 92px minmax(130px,1fr) auto;
+}
+.team-overview-dategroup .team-overview-grouphead{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.team-overview-dategroup .team-overview-grouphead small{margin-left:auto}
+
+
+/* Monatsauswertung: kompakte Mitarbeiterzeilen statt breiter Tabelle */
+.stats-month-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.stats-month-nav input{width:145px}
+.stats-filter{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.stats-employee-list{display:grid;gap:8px}
+.stats-employee-row{display:grid;grid-template-columns:minmax(180px,1.3fr) repeat(4,minmax(78px,.55fr));gap:10px;align-items:center;padding:12px 14px;background:#151c17;border:1px solid #2c382e;border-radius:8px}
+.stats-employee-name{min-width:0}
+.stats-employee-name b{display:block;overflow-wrap:anywhere}
+.stats-metric{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.stats-metric b{font-size:15px}
+.stats-metric span{font-size:11px;color:var(--muted)}
+.stats-columns{display:grid;grid-template-columns:minmax(180px,1.3fr) repeat(4,minmax(78px,.55fr));gap:10px;padding:0 14px 8px;color:var(--muted);font-size:11px}
+.stats-columns span:not(:first-child){text-align:right}
+@media(max-width:900px){.stats-employee-row,.stats-columns{grid-template-columns:minmax(150px,1.3fr) repeat(2,minmax(75px,.7fr))}.stats-employee-row .stats-metric:nth-child(4),.stats-columns span:nth-child(4){display:none}}
+@media(max-width:560px){.stats-employee-row{grid-template-columns:1fr 1fr}.stats-employee-name{grid-column:1/-1}.stats-employee-row .stats-metric{align-items:flex-start;text-align:left}.stats-columns{display:none}.stats-toolbar{gap:12px}}
+
+
+/* v51: Mitarbeiterliste kompakter und in der Breite begrenzt */
+.employee-list{max-width:none;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.employee-card{padding:12px 15px;border-radius:9px}
+.employee-top h3{font-size:15px;margin:0 0 4px}
+.employee-details{gap:8px 12px;margin-top:10px;padding-top:9px}
+.employee-details div{gap:3px}
+.employee-details small{font-size:11px}
+.employee-details b{font-size:12px;line-height:1.35}
+.inactive-employees{max-width:none;padding:12px 15px}
+.inactive-employees .employee-list{max-width:100%}
+
+
+
+.vehicle-check-grid{display:flex;flex-wrap:wrap;gap:8px;margin:5px 0 8px}
+.vehicle-check{display:inline-flex;align-items:center;gap:7px;background:#18221a;border:1px solid var(--line);border-radius:7px;padding:8px 10px;color:var(--txt);font-size:12px;cursor:pointer}
+.vehicle-check input{width:auto;margin:0;accent-color:var(--g)}
+#rec_vehicle_other{width:100%;margin-top:5px}
+ /* v53: Werkstatttermine im Wachtagebuch nach Datum bündeln, wenn die gesamte Flotte betroffen ist */
+.workshop-group-row{align-items:flex-start;gap:14px;padding:11px 4px}
+.workshop-group-row .workdate{flex:0 0 78px}
+.workshop-group-vehicles{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:7px}
+.workshop-group-vehicles span{font-size:11px;color:var(--muted);white-space:nowrap}
+.workshop-mini-remove{border:0;background:transparent;color:var(--muted);font-size:14px;cursor:pointer;padding:0 3px}
+.workshop-mini-remove:hover{color:#ff8b76}
+
+
+/* v54: zuverlässige Arztsuche direkt aus dem Standort-Adressverzeichnis */
+.block-fields .field{position:relative}
+.doctor-suggestions{position:absolute;z-index:10020;top:calc(100% - 1px);left:0;right:0;max-height:210px;overflow:auto;background:var(--p);border:1px solid var(--g);border-radius:0 0 8px 8px;box-shadow:0 8px 22px #0008}
+.doctor-suggestions[hidden]{display:none}
+.doctor-suggestion{display:block;width:100%;text-align:left;padding:9px 11px;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--txt);cursor:pointer}
+.doctor-suggestion:hover,.doctor-suggestion:focus{background:#244126}.doctor-suggestion{min-height:42px;touch-action:manipulation;pointer-events:auto}.doctor-suggestions{pointer-events:auto}
+
+
+.next-seven-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;align-items:start;margin-top:16px}
+.next-seven-layout>.panel{min-width:0}
+.coverage-check{margin:0;border:1px solid #806b37;background:#282519;border-radius:9px;padding:0;overflow:hidden}
+.coverage-check.ok{border-color:#416b45;background:#19251b}
+.coverage-check summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;cursor:pointer;font-size:12px;font-weight:700}
+.coverage-check summary::-webkit-details-marker{display:none}
+.coverage-summary-title{white-space:nowrap}
+.coverage-check.has-issues .coverage-summary-title{color:#f0c85e}
+.coverage-check.ok .coverage-summary-title{color:#a7d6a5}
+.coverage-count{font-size:11px;color:#e4c879;text-align:right}
+.coverage-check.ok .coverage-count{color:#a7d6a5}
+.coverage-details{padding:0 9px 8px;display:grid;gap:4px}
+.coverage-missing{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 7px;background:#171d18;border-radius:5px;font-size:11px}
+.coverage-missing b{min-width:0}
+.coverage-missing span{color:#e4c879}
+.coverage-foot{font-size:10px;color:var(--muted);padding:0 10px 9px;margin:0}
+@media(max-width:900px){.next-seven-layout{grid-template-columns:1fr}.next-seven-layout>details{order:-1}}
+
+.vacancy-row{background:#2a1717;border-left:3px solid #d84a4a}
+.vacancy-row .vacancy-name,.vacancy-row .vacancy-mark{color:#ff7777;font-weight:800}
+.vacancy-row .vacancy-mark{font-size:10px;letter-spacing:.6px}
+.overview-vacancy-alert{color:#ff7777;font-size:12px;font-weight:800;padding:4px 8px;border:1px solid #773737;border-radius:6px;background:#2a1717}
+.overview-vacancy-ok{color:#a7d6a5;font-size:12px;font-weight:700;padding:4px 8px;border:1px solid #416b45;border-radius:6px;background:#19251b}
+
+.doctor-planner{margin:12px 0 14px;padding:12px;background:#151e17;border:1px solid #354638;border-radius:10px}
+.doctor-planner.is-hidden{padding:8px 12px}
+.doctor-planner-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.doctor-planner-head>div{display:flex;flex-direction:column;gap:3px}
+.doctor-planner-head small{font-size:11px;color:var(--muted)}
+.doctor-planner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible}
+.doctor-planner-day{min-width:170px;padding:8px;background:#1b271e;border:1px solid #344537;border-radius:7px}
+.doctor-planner-day> b{display:block;font-size:12px;margin-bottom:7px;color:#b9d6b7}
+.doctor-planner-vehicle{padding:7px 0;border-top:1px solid #344537;display:grid;gap:5px}
+.doctor-planner-vehicle>b{font-size:12px;color:#a6e5a0}
+.doctor-planner-vehicle label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+.doctor-planner-vehicle select{min-width:0;width:100%;padding:5px;background:#101611;color:var(--text);border:1px solid #405344;border-radius:5px;font-size:10px}
+@media(max-width:900px){.doctor-planner-grid{grid-template-columns:minmax(0,1fr)}}
+
+.overview-column-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.overview-column-title .overview-site-select{margin:0 0 0 4px;padding:0}
+.overview-left-options{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:9px 0}
+.overview-right-heading{display:flex;align-items:center;justify-content:space-between}
+
+.team-overview-columns .team-doctor-assignment{
+ white-space:pre-line!important;
+ line-height:1.35;
+ display:block;
+}
+
+.doctor-period-field input.doctor-plan-select{
+ min-width:0;width:100%;box-sizing:border-box;padding:4px 7px;
+ background:#101611;color:var(--text);border:1px solid #405344;
+ border-radius:5px;font-size:10px;
+}
+.doctor-period-field input.doctor-plan-select::placeholder{color:#87958a}
+
+.doctor-autocomplete-wrap{position:relative;width:100%;min-width:0}
+.doctor-autocomplete-wrap input.doctor-plan-select{display:block;min-width:0;width:100%;box-sizing:border-box;padding:4px 7px;background:#101611;color:var(--text);border:1px solid #405344;border-radius:5px;font-size:10px}
+.doctor-autocomplete-wrap input.doctor-plan-select::placeholder{color:#87958a}
+.doctor-autocomplete-menu{position:absolute;z-index:1000;top:calc(100% + 3px);left:0;right:0;max-height:190px;overflow-y:auto;background:#18231b;border:1px solid #536b55;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.doctor-autocomplete-menu[hidden]{display:none}
+.doctor-autocomplete-option{display:block;width:100%;padding:7px 9px;border:0;border-bottom:1px solid #2c3b2e;background:transparent;color:#e5eee5;text-align:left;font-size:11px;cursor:pointer}
+.doctor-autocomplete-option:hover{background:#304432}
+.doctor-autocomplete-empty{padding:8px;color:#aab7aa;font-size:11px}
+</style></head><body><div class="app"><aside class="side"><div class="brand">KV <b>BASE</b></div><nav class="nav" id="nav"><button data-page="Dienstübersicht">▤　Dienstübersicht</button>
+        <button data-page="Wachtagebuch">▦　Wachtagebuch</button><button data-page="Standort">⌂　Standort</button><button data-page="Organisation">☷　Organisation</button><button data-page="Auswertung">▤　Auswertung</button><button data-page="Mehr">⚙　Mehr</button></nav><div class="sidefoot">● LOKALER MODUS · OFFLINE-BEREIT<br><br>PC-PROTOTYP</div></aside><main class="main"><header class="top">KV BASE <strong id="crumb">Dienstübersicht</strong><span id="clock"></span></header><section class="content" id="view"></section></main></div>
+<div class="modalbg" id="modal"><div class="modal"><h2 id="modalTitle">Dienst eintragen</h2><form id="form"><div class="form"><div class="field"><label>Datum</label><input id="date" type="date" required></div><div class="field"><label>Dienstart</label><select id="type"><option>Dienst</option><option>Tag</option><option>Nacht</option><option>Früh</option><option>Spät</option><option>Nacht kurz</option><option>Frei</option><option>Urlaub</option><option>Krankheit</option><option>Standby</option></select></div><div class="field" id="standbyLocationWrap" style="display:none"><label>Standby-Standort</label><select id="standbyLocation"><option value="">Bitte Standort auswählen</option><option value="Essen">Essen</option><option value="Mettmann">Mettmann</option></select></div><div class="field"><label>Beginn</label><input id="start" type="time" value="19:00"></div><div class="field"><label>Ende</label><input id="end" type="time" value="07:00"></div><div class="field"><label>Fahrzeug</label><select id="vehicle"><option value="">Keines</option><option>ES01</option><option>ES02</option><option>ES03</option><option>ME01</option><option>ME02</option></select></div><div class="field"><label>Gesamtzahl Fahrten (automatisch)</label><input id="trips" type="number" min="0" value="0" readonly aria-readonly="true" title="Wird aus den Fahrtenzahlen der Einsatzblöcke berechnet"></div><div class="field" id="startKmWrap"><label>Kilometerstand bei Dienstbeginn</label><input id="startKm" type="number" min="0" step="1" placeholder="z. B. 125430"></div><div class="field" id="endKmWrap"><label>Kilometerstand bei Dienstende</label><input id="endKm" type="number" min="0" step="1" placeholder="z. B. 125590"></div></div><section class="blocks-section" id="blocksSection"><div class="blocks-head"><div><div class="eyebrow">DIENSTDOKUMENTATION</div><h3>Ärzte im Dienst</h3><p class="muted">Wenn während deines Dienstes ein Arztwechsel stattfindet, kannst du hier den nächsten Arzt hinzufügen. Jeder Arzt erhält einen eigenen Zeitraum und eine eigene Fahrtenzahl.</p></div><button type="button" class="btn" id="addBlock">＋ Weiteren Arzt hinzufügen</button></div><div id="blocksList"></div></section><div class="actions"><button type="button" class="btn" id="cancel">Abbrechen</button><button class="btn primary">Speichern</button></div></form></div></div>
+<script>
+const $=s=>document.querySelector(s),key=d=>d.toISOString().slice(0,10),fmt=(d,o)=>new Intl.DateTimeFormat('de-DE',o).format(d);
+let db,entries=[],page='Dienstübersicht',sub='',mode='week',offset=0,teamActiveDate=null,teamPendingShift=null,teamPendingStandby=false,showInactiveDutyStaff=false,showPastTeamDuties=false;
+const modules={Standort:['Mitarbeiter','Ärzte und Adressen','Fahrzeuge','Werkstattkalender','Standortdokumentation','Probleme & Vorfälle'],Organisation:['Aufgaben','Offene Punkte','Checklisten','Vorlagen'],Auswertung:['Monatsauswertung','Jahresauswertung'],Mehr:['Einstellungen','Datensicherung','Informationen']};
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open('kv-base-local',1);r.onupgradeneeded=()=>r.result.createObjectStore('entries',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function all(){return new Promise(ok=>{let r=db.transaction('entries').objectStore('entries').getAll();r.onsuccess=()=>ok(r.result)})}
+function save(x){return new Promise(ok=>{let t=db.transaction('entries','readwrite');t.objectStore('entries').put(x);t.oncomplete=ok})}
+function monday(d){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+
+function countsAgainstVacationEntitlement(date){if(!date)return false;const parts=String(date).slice(0,10).split('-').map(Number);if(parts.length!==3||!parts.every(Number.isFinite))return false;const weekday=new Date(parts[0],parts[1]-1,parts[2]).getDay();return weekday!==0&&weekday!==6;}
+let statsOnlyWorked=false;
+function shiftMonth(value,delta){
+ const [y,m]=String(value).split('-').map(Number);
+ const d=new Date(y,m-1+delta,1);
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+function monthlyEmployeeStats(){
+ const monthInput=document.querySelector('#employeeStatsMonth');
+ const month=monthInput?.value||new Date().toISOString().slice(0,7);
+ const records=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]').filter(x=>String(x.date||'').startsWith(month));
+ const employees=JSON.parse(localStorage.getItem('kvbase_Mitarbeiter')||'[]');
+ const duration=x=>{
+   if(!x.start||!x.end)return 0;
+   const [sh,sm]=x.start.split(':').map(Number),[eh,em]=x.end.split(':').map(Number);
+   let mins=(eh*60+em)-(sh*60+sm);if(mins<0)mins+=1440;
+   return mins/60;
+ };
+ const names=employees.map(e=>({name:[e.firstName,e.lastName].filter(Boolean).join(' ').trim(),status:e.status||'Aktiv'})).filter(e=>e.name);
+ const rows=names.map(e=>{
+   const own=records.filter(x=>(x.employeeName||'').trim()===e.name);
+   const sick=new Set(own.filter(x=>String(x.shiftType||'').toLowerCase()==='krankheit').map(x=>x.date)).size;
+   const vacation=new Set(own.filter(x=>String(x.shiftType||'').toLowerCase()==='urlaub'&&countsAgainstVacationEntitlement(x.date)).map(x=>x.date)).size;
+   const standby=own.filter(x=>String(x.shiftType||'').toLowerCase()==='standby').length;
+   const hours=own.reduce((sum,x)=>sum+(String(x.shiftType||'').toLowerCase()==='standby'?2:duration(x)),0);
+   return {...e,hours,sick,vacation,standby,services:own.filter(x=>!['krankheit','urlaub','frei'].includes(String(x.shiftType||'').toLowerCase())).length};
+ }).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+ const visibleRows=statsOnlyWorked?rows.filter(x=>x.services>0):rows;
+ const totals=visibleRows.reduce((a,x)=>({hours:a.hours+x.hours,sick:a.sick+x.sick,vacation:a.vacation+x.vacation,standby:a.standby+x.standby}),{hours:0,sick:0,vacation:0,standby:0});
+ const body=visibleRows.length?visibleRows.map(x=>`<div class="stats-employee-row"><div class="stats-employee-name"><b>${esc(x.name)}</b><span class="muted">${esc(x.status)} · ${x.services} Dienste</span></div><div class="stats-metric"><b>${x.hours.toLocaleString('de-DE',{maximumFractionDigits:2})} h</b><span>Stunden</span></div><div class="stats-metric"><b>${x.sick}</b><span>Krankheit</span></div><div class="stats-metric"><b>${x.vacation}</b><span>Urlaub</span></div><div class="stats-metric"><b>${x.standby}</b><span>Standby</span></div></div>`).join(''):`<p class="empty-stats">${statsOnlyWorked?'In diesem Monat hat kein Mitarbeiter einen Dienst geleistet.':'Noch keine Mitarbeiter angelegt.'}</p>`;
+ return `<div class="stats-toolbar"><div><div class="eyebrow">MONATSAUSWERTUNG</div><h2>Arbeitsstunden und Abwesenheiten je Mitarbeiter</h2><p class="muted">Auswertung aller in der Dienstübersicht gespeicherten Einträge des gewählten Monats.</p></div><div class="stats-month-nav"><button type="button" class="btn" id="statsPrevMonth" aria-label="Vorheriger Monat">‹</button><label class="year-picker">Monat <input id="employeeStatsMonth" type="month" value="${month}"></label><button type="button" class="btn" id="statsNextMonth" aria-label="Nächster Monat">›</button></div></div><div class="stats-summary"><div class="stats-number">${totals.hours.toLocaleString('de-DE',{maximumFractionDigits:2})} h</div><div><b>Erfasste Stunden insgesamt</b><div class="muted">${totals.sick} Krankheitstage · ${totals.vacation} Urlaubstage · ${totals.standby} Standby-Einträge${statsOnlyWorked?' · nur Mitarbeiter mit Diensten':''}</div></div></div><section class="ranking-panel"><div class="ranking-heading"><h3>Monatsübersicht je Mitarbeiter</h3><label class="stats-filter"><input type="checkbox" id="statsOnlyWorked" ${statsOnlyWorked?'checked':''}> Mitarbeiter ohne Dienste ausblenden</label></div><div class="stats-columns"><span>Mitarbeiter</span><span>Stunden</span><span>Krankheit</span><span>Urlaub</span><span>Standby</span></div><div class="stats-employee-list">${body}</div></section><p class="stats-footnote">Berechnung: Dienstzeiten werden aus Beginn und Ende ermittelt, auch über Mitternacht. Nicht abgerufene Standby-Dienste werden mit 2 Stunden angesetzt. Krankheitstage werden je Kalendertag gezählt. Urlaub wird nur Montag bis Freitag auf den Urlaubsanspruch angerechnet; Samstage und Sonntage zählen nicht als verbrauchte Urlaubstage. Manuelle Schichten fließen mit ihren eingetragenen Zeiten ein.</p>`;
+}
+function annualDoctorStats(){
+ const selectedYear=Number(document.querySelector('#statsYear')?.value||new Date().getFullYear());
+ const counts={};
+ entries.filter(e=>String(e.date||'').startsWith(String(selectedYear))).forEach(e=>{
+   (e.blocks||[]).forEach(b=>{
+     const doctor=(b.doctor||'').trim();
+     if(doctor){
+       if(counts[doctor]===undefined)counts[doctor]=0;
+       counts[doctor]+=Math.max(0,Number(b.doctorTrips)||0);
+     }
+   });
+ });
+ const ranking=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'de')).slice(0,10);
+ const employees=JSON.parse(localStorage.getItem('kvbase_Mitarbeiter')||'[]');
+ const absenceEntries=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]').filter(x=>String(x.date||'').startsWith(String(selectedYear)));
+ const absenceCounts={};absenceEntries.forEach(x=>{const name=(x.employeeName||'Nicht zugeordnet').trim();if(!absenceCounts[name])absenceCounts[name]={sick:new Set(),vacation:new Set()};const type=String(x.shiftType||'').toLowerCase();if(type==='krankheit')absenceCounts[name].sick.add(x.date);if(type==='urlaub'&&countsAgainstVacationEntitlement(x.date))absenceCounts[name].vacation.add(x.date);});
+ const absenceRows=employees.map(e=>{const name=[e.firstName,e.lastName].filter(Boolean).join(' ').trim(),c=absenceCounts[name]||{};return {name,sick:c.sick?.size||0,vacation:c.vacation?.size||0,status:e.status||'Aktiv'}}).filter(e=>e.name).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+ const totalSick=Object.values(absenceCounts).reduce((sum,c)=>sum+c.sick.size,0),totalVacation=Object.values(absenceCounts).reduce((sum,c)=>sum+c.vacation.size,0);
+ const absenceTable=absenceRows.length?absenceRows.map(e=>`<div class="workrow" style="padding:10px 8px"><div class="workdesc"><b>${esc(e.name)}</b><div class="muted">${esc(e.status)}</div></div><div style="display:flex;gap:24px;text-align:right"><div><b>${e.sick}</b> <span class="muted">Krankheitstage</span></div><div><b>${e.vacation}</b> <span class="muted">Urlaubstage</span></div></div></div>`).join(''):'<p class="muted">Noch keine Mitarbeiter angelegt.</p>';
+ const total=Object.values(counts).reduce((a,b)=>a+b,0);
+ const max=ranking[0]?.[1]||1;
+ const rows=ranking.length?ranking.map(([name,count],i)=>`<div class="rank-row"><div class="rank-number">${i+1}</div><div class="rank-main"><div class="rank-label"><b>${esc(name)}</b><span>${count} ${count===1?'Fahrt / Einsatz':'Fahrten / Einsätze'}</span></div><div class="rank-track"><div class="rank-fill" style="width:${Math.max(4,count/max*100)}%"></div></div></div></div>`).join(''):`<div class="empty-stats">Für ${selectedYear} sind noch keine Fahrtenzahlen je Arzt eingetragen.</div>`;
+ return `<div class="stats-toolbar"><div><div class="eyebrow">JAHRESRÜCKBLICK</div><h2>Wie viele Fahrten entfielen auf die einzelnen Ärzte?</h2><p class="muted">Deine persönliche Top-10-Liste nach den je Einsatzblock eingetragenen Fahrten / Einsätzen.</p></div><label class="year-picker">Jahr <input id="statsYear" type="number" min="2000" max="2100" value="${selectedYear}"></label></div><div class="stats-summary"><div class="stats-number">${total}</div><div><b>Arztzuordnungen insgesamt</b><div class="muted">über ${Object.keys(counts).length} verschiedene Ärzte</div></div></div><section class="ranking-panel"><div class="ranking-heading"><h3>Top 10 Ärzte</h3><span class="muted">${selectedYear}</span></div>${rows}</section><section class="ranking-panel" style="margin-top:18px"><div class="ranking-heading"><h3>Krankheits- und Urlaubstage je Mitarbeiter</h3><span class="muted">${selectedYear} · ${totalSick} Krankheitstage · ${totalVacation} Urlaubstage</span></div><p class="muted">Krankheitstage zählen je Kalendertag. Urlaub wird nur Montag bis Freitag auf den Urlaubsanspruch angerechnet; Samstage und Sonntage werden nicht abgezogen. Mitarbeiter ohne entsprechende Einträge werden mit 0 angezeigt.</p>${absenceTable}</section><p class="stats-footnote">Hinweis: Die Jahresübersicht summiert die Fahrten / Einsätze, die du in den einzelnen Einsatzblöcken je Arzt einträgst. Die Fahrtenzahl im oberen Dienstbereich bleibt davon unabhängig und dokumentiert weiterhin die Gesamtzahl des gesamten Dienstes. Idealerweise entspricht die Summe der Arzt-Fahrten der Gesamt-Fahrtenzahl.</p>`;
+}
+
+const moduleSchemas={
+ 'Standortdokumentation':[
+  ['date','Datum','date'],['category','Kategorie','select','Allgemeine Information|Organisatorische Änderung|Absprachen / Besprechungen|Ablaufänderung|Wichtiger Hinweis|Sonstiges'],
+  ['title','Titel','text'],['description','Ausführliche Dokumentation','textarea'],['employee','Zugeordneter Mitarbeiter (optional)','text'],['vehicle','Zugeordnetes Fahrzeug (optional)','text']
+ ],
+ 'Probleme & Vorfälle':[
+  ['date','Datum','date'],['time','Uhrzeit','time'],['category','Kategorie','select','Fahrzeugschaden|Technisches Problem|Dienstablauf|Kommunikation|Organisatorische Schwierigkeit|Sonstiges'],
+  ['title','Kurzbezeichnung','text'],['description','Beschreibung des Vorfalls','textarea'],['vehicle','Kennzeichen (bei Fahrzeugvorfällen)','text'],['people','Beteiligte Personen (optional)','text'],['measures','Bereits getroffene Maßnahmen','textarea'],['nextSteps','Nächste Schritte','textarea'],['responsible','Verantwortlich','text'],['status','Status','select','Offen|In Bearbeitung|Erledigt'],['closingNote','Abschlussvermerk','textarea']
+ ],
+ 'Aufgaben':[
+  ['title','Aufgabe / Titel','text'],['description','Beschreibung','textarea'],['priority','Priorität','select','Niedrig|Normal|Hoch|Dringend'],['status','Status','select','Offen|In Bearbeitung|Erledigt'],['dueDate','Fällig am','date'],['reminder','Erinnerung am','date'],['assignedTo','Zugewiesen an','text'],['association','Bezug zu Mitarbeiter / Fahrzeug / Standort','text'],['recurrence','Wiederholung','select','Keine|Täglich|Wöchentlich|Monatlich|Jährlich|Individuell'],['notes','Notizen','textarea']
+ ],
+ 'Offene Punkte':[
+  ['title','Offener Punkt','text'],['description','Beschreibung / Sachstand','textarea'],['priority','Priorität','select','Niedrig|Normal|Hoch|Dringend'],['status','Status','select','Offen|In Bearbeitung|Erledigt'],['responsible','Verantwortlich','text'],['dueDate','Wiedervorlage / Termin','date'],['nextSteps','Nächste Schritte','textarea'],['notes','Weitere Notizen','textarea']
+ ],
+ 'Checklisten':[
+  ['title','Name der Checkliste','text'],['category','Bereich','select','Fahrzeugkontrolle|Fahrzeugübergabe|Mitarbeiter-Onboarding|Standortkontrolle|Monatsabschluss|Besprechung|Materialkontrolle|Sonstiges'],['description','Beschreibung / Zweck','textarea'],['itemsText','Checklistenpunkte (jeder Punkt in einer neuen Zeile)','textarea'],['recurrence','Wiederholung','select','Einmalig|Täglich|Wöchentlich|Monatlich|Jährlich|Individuell'],['notes','Hinweise','textarea']
+ ],
+ 'Vorlagen':[
+  ['title','Name der Vorlage','text'],['category','Vorlagenart','select','Dokumentation|Aufgabe|Checkliste|Besprechung|Mitarbeiter|Fahrzeug|Sonstiges'],['description','Beschreibung / Verwendung','textarea'],['itemsText','Vorlagenpunkte / Inhalte (jeweils eine Zeile)','textarea'],['notes','Hinweise','textarea']
+ ],
+ 'Fahrzeuge':[
+  ['plate','Kennzeichen','text'],['odometer','Aktueller Kilometerstand (optional)','number'],['huDate','Nächste HU / TÜV (optional)','date'],['adblueDate','AdBlue zuletzt nachgefüllt (optional)','date'],['washerDate','Wischwasser zuletzt nachgefüllt (optional)','date'],['notes','Weitere Hinweise (optional)','textarea']
+ ],
+ 'Werkstattkalender':[
+  ['date','Termin-Datum','date'],['time','Uhrzeit','time'],['vehicle','Fahrzeug / Kennzeichen','text'],['appointmentType','Terminart','select','HU / TÜV|Inspektion|Ölwechsel|Reifenwechsel|Werkstatt|Reparatur|Reinigung|Sonstiges'],['place','Werkstatt / Ort','text'],['odometer','Kilometerstand (optional)','number'],['status','Status','select','Geplant|Erledigt|Verschoben|Abgesagt'],['notes','Notizen / Arbeiten','textarea']
+ ]
+};
+function fieldMarkup(f,record,module){
+ const [id,label,type,opts]=f, value=record[id]??'';
+ if(id==='vehicle' && module==='Werkstattkalender'){
+  const fleet=JSON.parse(localStorage.getItem('kvbase_Fahrzeuge')||'[]').map(v=>String(v.plate||v.vehicle||'').trim()).filter(Boolean);
+  const selected=Array.isArray(record.vehicles)&&record.vehicles.length?record.vehicles:(value?[String(value)]:[]);
+  return `<div class="field full"><label>Betroffene Fahrzeuge / Kennzeichen</label><div class="vehicle-check-grid">${fleet.length?fleet.map((plate,i)=>`<label class="vehicle-check"><input type="checkbox" class="rec_vehicle_check" value="${esc(plate)}" ${selected.includes(plate)?'checked':''}><span>${esc(plate)}</span></label>`).join(''):'<span class="muted">Noch keine Fahrzeuge im Standort hinterlegt.</span>'}</div><div class="muted">Wähle ein oder mehrere gespeicherte Fahrzeuge aus. Bei Auswahl aller Fahrzeuge am selben Datum wird der Termin im Wachtagebuch zusammengefasst.</div><input id="rec_vehicle_other" type="text" placeholder="Optional: anderes Kennzeichen manuell eintragen" value="${esc(selected.filter(p=>!fleet.includes(p)).join(', '))}"></div>`;
+ }
+ if(type==='textarea')return `<div class="field full"><label>${label}</label><textarea id="rec_${id}" rows="3">${esc(value)}</textarea></div>`;
+ if(type==='select')return `<div class="field"><label>${label}</label><select id="rec_${id}">${opts.split('|').map(v=>`<option ${value===v?'selected':''}>${v}</option>`).join('')}</select></div>`;
+ return `<div class="field"><label>${label}</label><input id="rec_${id}" type="${type}" value="${esc(value)}" ${id==='title'?'required':''}></div>`;
+}
+function openRecordForm(module,index=null){
+ const list=JSON.parse(localStorage.getItem('kvbase_'+module)||'[]'), schema=moduleSchemas[module]||[];
+ const current=index===null?{date:key(new Date()),status:module==='Aufgaben'||module==='Offene Punkte'?'Offen':module==='Werkstattkalender'?'Geplant':'',priority:'Normal'}:list[index];
+ const overlay=document.createElement('div');overlay.className='modalbg show';
+ overlay.innerHTML=`<div class="modal record-modal"><h2>${index===null?'Eintrag hinzufügen':'Eintrag bearbeiten'} · ${esc(module)}</h2><form id="recordForm"><div class="form">${schema.map(f=>fieldMarkup(f,current,module)).join('')}</div><div class="actions"><button type="button" class="btn" id="recordCancel">Abbrechen</button><button class="btn primary">Speichern</button></div></form></div>`;
+ document.body.appendChild(overlay);
+ $('#recordCancel').onclick=()=>overlay.remove();
+ $('#recordForm').onsubmit=e=>{
+  e.preventDefault();const record={...current};
+  schema.forEach(([id])=>{const el=$('#rec_'+id);if(el)record[id]=el.value.trim()});
+  if(module==='Werkstattkalender'){
+   const checked=[...overlay.querySelectorAll('.rec_vehicle_check:checked')].map(el=>el.value);
+   const other=($('#rec_vehicle_other')?.value||'').split(',').map(x=>x.trim()).filter(Boolean);
+   record.vehicles=[...new Set([...checked,...other])];
+   record.vehicle=record.vehicles.join(', ');
+  }
+  record.updatedAt=new Date().toISOString();
+  if(index===null){record.id=crypto.randomUUID?crypto.randomUUID():String(Date.now());record.createdAt=new Date().toISOString();list.push(record)}else list[index]=record;
+  localStorage.setItem('kvbase_'+module,JSON.stringify(list));overlay.remove();render();
+ };
+}
+function recordSummary(module,x){
+ const val=(k)=>x[k]||'';
+ const details=[];
+ if(x.date)details.push(formatDate(x.date));
+ if(x.time)details.push(x.time);
+ if(x.category)details.push(x.category);
+ if(x.status)details.push(x.status);
+ if(x.priority)details.push('Priorität: '+x.priority);
+ if(x.assignedTo)details.push('Zuständig: '+x.assignedTo);
+ const description=x.description||x.notes||x.measures||x.nextSteps||'';
+ return `<article class="record-card"><div class="record-card-head"><div><h3>${esc(x.title||x.plate||x.vehicle||x.name||module+'-Eintrag')}</h3><div class="muted">${esc(details.join(' · '))}</div></div><div class="doctor-actions"><button class="btn" data-edit-record="${x._index}">Bearbeiten</button><button class="btn" data-delete-record="${x._index}">Löschen</button></div></div>${description?`<p class="record-description">${esc(description)}</p>`:''}<div class="record-extra">${Object.entries(x).filter(([k,v])=>!['id','_index','title','plate','vehicle','name','description','notes','createdAt','updatedAt','itemsText','damageLines'].includes(k)&&v).map(([k,v])=>`<span><small>${esc(({dueDate:'Fällig',reminder:'Erinnerung',responsible:'Verantwortlich',nextSteps:'Nächste Schritte',closingNote:'Abschluss',employee:'Mitarbeiter',adblueDate:'AdBlue',washerDate:'Wischwasser',huDate:'HU / TÜV',lastAppointment:'Letzter Termin',odometer:'Kilometerstand',appointmentType:'Terminart',place:'Ort',street:'Adresse',people:'Beteiligte',measures:'Maßnahmen',recurrence:'Wiederholung'})[k]||k)}</small><b>${esc(String(v))}</b></span>`).join('')}</div>${x.itemsText?`<div class="record-description"><b>Einzelpunkte</b><ul>${x.itemsText.split('\n').filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}${x.damageLines?`<div class="record-description"><b>Erfasste Schäden (${x.damageLines.split('\n').filter(Boolean).length})</b><ul>${x.damageLines.split('\n').filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}</article>`;
+}
+function renderVehicleModule(){
+ const vehicles=JSON.parse(localStorage.getItem('kvbase_Fahrzeuge')||'[]');
+ const appointments=JSON.parse(localStorage.getItem('kvbase_Werkstattkalender')||'[]');
+ const incidents=JSON.parse(localStorage.getItem('kvbase_Probleme & Vorfälle')||'[]');
+ const month=key(new Date()).slice(0,7);
+ const mileage=JSON.parse(localStorage.getItem('kvbase_FahrzeugKilometer')||'{}');
+ const rows=vehicles.map((v,i)=>{
+  const plate=(v.plate||'Kennzeichen fehlt').trim();
+  const damages=incidents.filter(a=>a.category==='Fahrzeugschaden'&&(a.vehicle||'').trim().toLowerCase()===plate.toLowerCase());
+  const relevant=appointments.filter(a=>(a.vehicle||'').trim().toLowerCase()===plate.toLowerCase()&&a.status!=='Abgesagt').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const last=relevant.find(a=>a.status==='Erledigt')||relevant[0];
+  const latestMileage=(mileage[plate]||[]).slice().sort((a,b)=>(b.month||'').localeCompare(a.month||''))[0];
+  const damageList=damages.length?`<details class="vehicle-damages"><summary>${damages.length} Schaden${damages.length===1?'':'sschäden'} anzeigen</summary><ul>${damages.map(d=>`<li><b>${esc(formatDate(d.date)||'Ohne Datum')} · ${esc(d.title||'Fahrzeugschaden')}</b>${d.description?`<br>${esc(d.description)}`:''}${d.status?`<br><small>Status: ${esc(d.status)}</small>`:''}</li>`).join('')}</ul></details>`:'<span class="muted">Keine Schäden erfasst</span>';
+  return `<article class="vehicle-row"><div class="vehicle-row-head"><h3>${esc(plate)}</h3><div class="doctor-actions"><button class="btn" data-edit-record="${i}">Bearbeiten</button><button class="btn" data-delete-record="${i}">Löschen</button></div></div><div class="vehicle-row-data"><div><small>Kilometerstand</small><b>${latestMileage?Number(latestMileage.value).toLocaleString('de-DE')+' km':v.odometer?Number(v.odometer).toLocaleString('de-DE')+' km':'Nicht erfasst'}</b></div><div><small>Schäden</small><b>${damages.length}</b>${damageList}</div><div><small>Letzter Werkstatttermin</small><b>${last?formatDate(last.date)+' · '+esc(last.appointmentType||'Termin'):'Nicht bekannt'}</b></div><div><small>AdBlue zuletzt</small><b>${formatDate(v.adblueDate)||'Nicht eingetragen'}</b></div><div><small>Wischwasser zuletzt</small><b>${formatDate(v.washerDate)||'Nicht eingetragen'}</b></div><div><small>Nächste HU</small><b>${formatDate(v.huDate)||'Nicht eingetragen'}</b></div></div>${v.notes?`<p class="record-description">${esc(v.notes)}</p>`:''}</article>`;
+ }).join('');
+ const currentMonthEntries=vehicles.map(v=>({plate:v.plate||'',entry:mileage[v.plate||'']?.find(e=>e.month===month)})).filter(x=>x.entry).length;
+ const history=vehicles.map(v=>{
+  const rows=mileage[v.plate||'']||[];
+  return `<details class="history-vehicle"><summary>${esc(v.plate||'Fahrzeug')} <span class="muted">(${rows.length})</span></summary>${rows.length?rows.slice().sort((a,b)=>(b.month||'').localeCompare(a.month||'')).map(e=>`<div class="history-entry"><span>${esc(e.month)}</span><b>${Number(e.value).toLocaleString('de-DE')} km</b></div>`).join(''):'<p class="muted">Noch keine Monatsstände vorhanden.</p>'}</details>`;
+ }).join('');
+ return `<div class="vehicle-toolbar"><div><h2>Fahrzeugübersicht</h2><p class="muted">${vehicles.length} Fahrzeuge · ${currentMonthEntries} von ${vehicles.length} Kilometerständen für ${month.slice(5,7)}.${month.slice(0,4)} erfasst</p></div><div class="toolbar-actions"><button class="btn" id="monthlyMileage">Monatliche km-Stände erfassen</button><button class="btn primary" id="addVehicle">＋ Fahrzeug hinzufügen</button></div></div><div class="vehicle-layout"><section class="vehicle-list">${rows||'<div class="card"><p>Noch keine Fahrzeuge angelegt.</p></div>'}</section><aside class="vehicle-history-panel"><h3>Monatliche Historie</h3><p class="muted">Kilometerstände je Fahrzeug und Monat.</p>${history||'<p class="muted">Noch keine Fahrzeuge vorhanden.</p>'}</aside></div>`;
+}
+function openMonthlyMileage(){
+ const vehicles=JSON.parse(localStorage.getItem('kvbase_Fahrzeuge')||'[]');
+ if(!vehicles.length){alert('Lege zuerst Fahrzeuge an.');return}
+ const month=key(new Date()).slice(0,7),store=JSON.parse(localStorage.getItem('kvbase_FahrzeugKilometer')||'{}');
+ const overlay=document.createElement('div');overlay.className='modalbg show';
+ overlay.innerHTML=`<div class="modal record-modal"><h2>Monatliche Kilometerstände · ${month.slice(5,7)}.${month.slice(0,4)}</h2><p class="muted">Trage die abgelesenen Kilometerstände für alle Fahrzeuge ein. Unbekannte Werte können leer bleiben.</p><form id="mileageForm"><div class="form">${vehicles.map((v,i)=>{const plate=v.plate||`Fahrzeug ${i+1}`,old=(store[plate]||[]).find(e=>e.month===month);return `<div class="field"><label>${esc(plate)}${v.model?' · '+esc(v.model):''}</label><input type="number" min="0" step="1" id="mile_${i}" placeholder="Kilometerstand" value="${old?esc(old.value):''}"></div>`}).join('')}</div><div class="actions"><button type="button" class="btn" id="mileCancel">Abbrechen</button><button class="btn primary">Monatsstände speichern</button></div></form></div>`;
+ document.body.appendChild(overlay);$('#mileCancel').onclick=()=>overlay.remove();
+ $('#mileageForm').onsubmit=e=>{e.preventDefault();vehicles.forEach((v,i)=>{const value=$('#mile_'+i).value;if(value==='')return;const plate=v.plate||`Fahrzeug ${i+1}`;store[plate]=store[plate]||[];const old=store[plate].findIndex(x=>x.month===month);const item={month,value:Number(value),recordedAt:new Date().toISOString()};if(old>=0)store[plate][old]=item;else store[plate].push(item);v.odometer=Number(value)});localStorage.setItem('kvbase_FahrzeugKilometer',JSON.stringify(store));localStorage.setItem('kvbase_Fahrzeuge',JSON.stringify(vehicles));overlay.remove();render()};
+}
+
+function render(){
+ $('#crumb').textContent=page;
+ document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+ if(page==='Wachtagebuch'){calendar();return}
+ if(page==='Dienstübersicht'){renderAllDuties();return}
+ if(!sub){$('#view').innerHTML=`<div class="head"><div><div class="eyebrow">KV BASE · ARBEITSBEREICH</div><h1>${page}</h1><div class="sub">Wähle einen Bereich zum Öffnen.</div></div></div><div class="cards">${modules[page].map((x,i)=>`<button class="card" data-sub="${x}"><div class="eyebrow">MODUL 0${i+1}</div><h3>${x}</h3><p>Bereich öffnen und Einträge verwalten →</p></button>`).join('')}</div>`;document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;render()});return}
+ let items=JSON.parse(localStorage.getItem('kvbase_'+sub)||'[]'),body='';
+ if(sub==='Werkstattkalender')items=getWorkshopRecords();
+ if(sub==='Einstellungen')body=`<div class="card"><h3>Darstellung</h3><p>Dark Tactical · taktisches Grün</p></div><div class="card"><h3>Urlaubskontingent</h3><input id="leave" type="number" placeholder="Urlaubstage pro Jahr"></div>`;
+ else if(sub==='Datensicherung')body=`<div class="card"><h3>Datensicherung</h3><p class="muted">Exportiere deine KV-BASE-Daten als JSON-Datei oder spiele eine zuvor exportierte Sicherung wieder ein.</p><div class="toolbar-actions"><button class="btn primary" id="export">JSON exportieren</button><button class="btn" id="import">JSON importieren</button><input id="importFile" type="file" accept=".json,application/json" hidden></div><p class="muted" style="margin-top:12px">Achtung: Beim Import werden die aktuell gespeicherten KV-BASE-Daten durch den Inhalt der ausgewählten Sicherungsdatei ersetzt.</p></div>`;
+ else if(sub==='Informationen')body=`<div class="card"><h3>KV BASE</h3><p>Lokale Arbeits- und Organisationsplattform.</p></div>`;
+ else if(sub==='Ärzte und Adressen'){
+ const doctorSiteFilter=localStorage.getItem('kvbase_doctorSiteFilter')||'Alle';
+ const visibleDoctors=items.map((x,i)=>({x,i})).filter(({x})=>doctorSiteFilter==='Alle'||(doctorSiteFilter==='Ohne Zuordnung'?(!x.site||x.site===''):x.site===doctorSiteFilter||x.site==='Beide'));
+ body=`<div class="doctor-tools">
+   <div class="doctor-search"><span class="search-mark">⌕</span><input id="doctorSearch" type="search" placeholder="Arzt, Ort oder Adresse suchen …" autocomplete="off"></div>
+   <select id="doctorSiteFilter"><option value="Alle" ${doctorSiteFilter==='Alle'?'selected':''}>Alle Standorte</option><option value="Essen" ${doctorSiteFilter==='Essen'?'selected':''}>Essen</option><option value="Mettmann" ${doctorSiteFilter==='Mettmann'?'selected':''}>Mettmann</option><option value="Ohne Zuordnung" ${doctorSiteFilter==='Ohne Zuordnung'?'selected':''}>Ohne Zuordnung</option></select>
+   <span class="doctor-count" id="doctorCount">${visibleDoctors.length} von ${items.length} Ärzten</span>
+ </div>`+(visibleDoctors.length?`<div class="doctor-list">${visibleDoctors.map(({x,i})=>{
+   const a=doctorAddressParts(x),where=x.pickupType==='hospital'?'Krankenhaus (Philippusstift)':x.pickupType==='unknown'?'Abholort unbekannt':a.full||'Noch keine Adresse hinterlegt';
+   const displayName=(x.gender==='Frau'?'Frau ':x.gender==='Mann'?'Herr ':'')+(x.name||'Unbenannter Arzt');
+   const initials=(x.name||'??').trim().split(/\\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase();
+   const searchText=[displayName,where,x.city,x.postalCode,x.street,x.houseNumber,x.site,x.region,x.notes].filter(Boolean).join(' ').toLocaleLowerCase('de');
+   return `<article class="doctor-row" data-doctor-search="${esc(searchText)}">
+     <div class="doctor-main"><div class="doctor-avatar">${esc(initials||'??')}</div><div class="doctor-copy">
+       <div class="doctor-name">${esc(displayName)}</div><div class="doctor-address">${esc(where)}</div>
+       <div class="doctor-meta">${x.site?`<span class="doctor-tag">${esc(x.site==='Beide'?'Essen und Mettmann':x.site)}</span>`:'<span class="doctor-tag">Standort nicht zugeordnet</span>'}${x.region?`<span class="doctor-tag">${esc(x.region)}</span>`:''}${x.pickupType==='hospital'?'<span class="doctor-tag">Krankenhausabholung</span>':''}</div>
+       ${x.notes?`<div class="compact-note">${esc(x.notes)}</div>`:''}
+     </div></div>
+     <div class="doctor-actions"><button class="btn" data-edit-doctor="${i}">Bearbeiten</button><button class="btn" data-delete-doctor="${i}">Löschen</button></div>
+   </article>`;
+ }).join('')}</div>`:'<div class="doctor-empty">Noch keine Ärzte eingetragen. Über „Hinzufügen“ kannst du den ersten Eintrag anlegen.</div>') ;
+ }
+ else if(sub==='Mitarbeiter'){
+ const employeeName=o=>[o.x.firstName||o.x.first_name,o.x.lastName||o.x.last_name].filter(Boolean).join(' ').trim()||(o.x.name||o.x.fullName||'').trim();
+ const normalizedEmployeeName=o=>employeeName(o).replace(/\s+/g,' ').toLocaleLowerCase('de');
+ const isBenjaminGutt=o=>normalizedEmployeeName(o)==='benjamin gutt';
+ const isLucaKnigge=o=>normalizedEmployeeName(o)==='luca knigge';
+ const isSiteLeadEmployee=o=>!!o.x.isSiteLead||isBenjaminGutt(o);
+ const isDeputyEmployee=o=>!!o.x.isDeputy||isLucaKnigge(o);
+ const isLeadershipEmployee=o=>isSiteLeadEmployee(o)||isDeputyEmployee(o);
+ const active=items.map((x,i)=>({x,i})).filter(o=>(o.x.status||'Aktiv').toLocaleLowerCase('de')==='aktiv'||isLeadershipEmployee(o));
+ const inactive=items.map((x,i)=>({x,i})).filter(o=>(o.x.status||'').toLocaleLowerCase('de')!=='aktiv'&&!isLeadershipEmployee(o));
+ const externalActive=active.filter(o=>o.x.employeeGroup==='Auswärtig'&&!isLeadershipEmployee(o));
+ const roleRank=o=>isSiteLeadEmployee(o)?0:isDeputyEmployee(o)?1:2;
+ const probationRank=o=>{const d=probationEndDate(o.x.entryDate);return d&&new Date()>=d?0:1;};
+ const sortEmployees=list=>[...list].sort((a,b)=>roleRank(a)-roleRank(b)||probationRank(a)-probationRank(b)||employeeName(a).localeCompare(employeeName(b),'de'));
+ const employeeCard=({x,i})=>{
+  const fullName=employeeName({x})||'Unbenannter Mitarbeiter';
+  const initials=fullName.split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase();
+  const address=[[x.street,x.houseNumber].filter(Boolean).join(' '),[x.postalCode,x.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const probationEnd=probationEndDate(x.entryDate);
+  const probationComplete=!!probationEnd&&new Date()>=probationEnd;
+  const age=exactAge(x.birthDate);
+  const roleLabel=isSiteLeadEmployee({x,i})?'Standortleitung':isDeputyEmployee({x,i})?'Stellvertretung':'';
+  return `<article class="employee-compact-row ${probationComplete?'probation-complete':''} ${roleLabel?'employee-role-card':''}">
+   <div class="employee-compact-main"><div class="employee-avatar">${esc(initials)}</div><div class="employee-compact-copy">
+    <div class="employee-compact-name">${esc(fullName)}</div>
+    ${roleLabel?`<span class="employee-role-pill">${roleLabel}</span>`:''}
+    <div class="employee-compact-meta employee-meta-lines"><span>${esc(x.employmentType||'Anstellungsart offen')}</span>${address?`<span class="employee-address-line">${esc(address)}</span>`:''}${(Array.isArray(x.workLocations)?x.workLocations:(x.employeeGroup==='Auswärtig'?[]:['Essen'])).map(site=>`<span class="doctor-tag">${esc(site)}</span>`).join('')}${x.region?`<span>${esc(x.region)}</span>`:''}${x.employeeGroup==='Auswärtig'?'<span class="doctor-tag">Auswärtig</span>':''}</div>
+   </div></div>
+   <div class="employee-card-status"><span class="status-pill ${x.status==='Aktiv'?'active':'inactive'}">${esc(x.status||'Aktiv')}</span>${probationComplete?'<span class="probation-pill">Probezeit beendet</span>':''}</div>
+   <div class="employee-compact-actions"><button class="btn" data-edit-employee="${i}">Bearbeiten</button><button class="btn" data-delete-employee="${i}">Löschen</button></div>
+   <div class="employee-compact-extra"><span>Geboren: ${esc(formatDate(x.birthDate)||'Nicht angegeben')}${age!==null?` · ${age} Jahre`:''}</span><span>Eintritt: ${esc(formatDate(x.entryDate)||'Nicht angegeben')}</span>${x.exitDate?`<span>Austritt: ${esc(formatDate(x.exitDate))}</span>`:''}</div>
+  </article>`;
+ };
+ const mainEmployees=sortEmployees(active);
+ const probationFinished=mainEmployees.filter(o=>probationRank(o)===0);
+ const probationOngoing=mainEmployees.filter(o=>probationRank(o)===1);
+ body=`<section>
+  <div class="workhead"><div><h2>Standortmitarbeiter</h2><div class="muted">${active.length} aktive Mitarbeiter</div></div></div>
+  <div class="employee-probation-columns">
+   <div class="employee-probation-group"><h3>Probezeit beendet <span class="muted">(${probationFinished.length})</span></h3>
+    <div class="employee-list">${probationFinished.length?probationFinished.map(employeeCard).join(''):'<p class="muted">Keine Mitarbeiter mit abgeschlossener Probezeit.</p>'}</div>
+   </div>
+   <div class="employee-probation-group"><h3>Probezeit läuft / noch nicht abgeschlossen <span class="muted">(${probationOngoing.length})</span></h3>
+    <div class="employee-list">${probationOngoing.length?probationOngoing.map(employeeCard).join(''):'<p class="muted">Keine Mitarbeiter in dieser Gruppe.</p>'}</div>
+   </div>
+  </div>
+ </section>
+ <details class="inactive-employees"><summary>Auswärtige Mitarbeiter anzeigen <span class="muted">(${externalActive.length})</span></summary><div class="employee-list">${externalActive.length?sortEmployees(externalActive).map(employeeCard).join(''):'<p class="muted">Keine auswärtigen Mitarbeiter angelegt.</p>'}</div></details>
+ <details class="inactive-employees"><summary>Nicht aktive Mitarbeiter anzeigen <span class="muted">(${inactive.length})</span></summary><div class="employee-list">${inactive.length?sortEmployees(inactive.map((x,i)=>({x,i}))).map(employeeCard).join(''):'<p class="muted">Keine nicht aktiven Mitarbeiter vorhanden.</p>'}</div></details>`;
+}
+ else if(sub==='Jahresauswertung')body=annualDoctorStats();
+ else if(sub==='Monatsauswertung')body=monthlyEmployeeStats();
+ else if(sub==='Fahrzeuge')body=renderVehicleModule();
+ else if(sub==='Werkstattkalender'){
+  const appointments=getWorkshopRecords().map((x,i)=>({...x,_index:i})).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const todayKey=key(new Date());
+  const currentAppointments=appointments.filter(x=>x.status!=='Erledigt'&&x.status!=='Abgesagt'&&(x.date||'')>=todayKey);
+  const historyAppointments=appointments.filter(x=>x.status==='Erledigt'||x.status==='Abgesagt'||(x.date||'')<todayKey).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const workshopLine=x=>`<article class="record-card"><div class="record-card-head"><div><h3>${esc(x.appointmentType||'Werkstatttermin')} · ${esc(x.vehicle||'Kein Fahrzeug zugeordnet')}</h3><div class="muted">${esc(formatDate(x.date)||'Ohne Datum')}${x.time?' · '+esc(x.time):''} · ${esc(x.status||'Geplant')}</div></div><div class="doctor-actions"><button class="btn" data-edit-record="${x._index}">Bearbeiten</button><button class="btn" data-delete-record="${x._index}">Löschen</button></div></div><div class="muted">${esc(x.place||'Kein Ort angegeben')}${x.odometer?' · '+esc(String(x.odometer))+' km':''}</div>${x.notes?`<p class="record-description">${esc(x.notes)}</p>`:''}</article>`;
+  body=`<div class="workhead"><div><h2>Werkstatt- und Servicetermine</h2><p class="muted">Links die anstehenden Termine als Liste, rechts die erledigten und vergangenen Termine als Historie.</p></div><button class="btn primary" id="addWorkshop">＋ Termin hinzufügen</button></div><div class="workshop-layout"><section class="workshop-list"><h3>Anstehende Termine <span class="muted">(${currentAppointments.length})</span></h3>${currentAppointments.length?currentAppointments.map(workshopLine).join(''):'<p class="muted">Keine anstehenden Werkstatttermine.</p>'}</section><aside class="workshop-history"><h3>Historie <span class="muted">(${historyAppointments.length})</span></h3><p class="muted">Erledigte, abgesagte und vergangene Termine.</p>${historyAppointments.length?historyAppointments.map(x=>`<div class="workshop-history-row"><div><b>${esc(x.appointmentType||'Werkstatttermin')} · ${esc(x.vehicle||'Ohne Fahrzeug')}</b><span class="muted">${esc(formatDate(x.date)||'Ohne Datum')} · ${esc(x.status||'')}</span></div><div class="doctor-actions"><button class="btn" data-edit-record="${x._index}">Bearbeiten</button></div></div>`).join(''):'<p class="muted">Noch keine Historie vorhanden.</p>'}</aside></div>`;
+ }
+ else if(moduleSchemas[sub]){
+  const records=items.map((x,i)=>({...x,_index:i}));
+  body=`<div class="workhead"><div><h2>${records.length} Einträge</h2><p class="muted">Einträge mit ausführlichen Angaben, jederzeit bearbeitbar.</p></div></div>${records.length?records.map(x=>recordSummary(sub,x)).join(''):`<div class="card"><p>Noch keine Einträge vorhanden. Über „Eintrag hinzufügen“ kannst du einen vollständigen Datensatz anlegen.</p></div>`}`;
+ }
+ else body='<div class="card"><p>Für diesen Bereich sind die Funktionen noch nicht eingerichtet.</p></div>';
+ $('#view').innerHTML=`<div class="head"><div><div class="eyebrow">${page} · MODUL</div><h1>${sub}</h1></div><div>${['Einstellungen','Datensicherung','Informationen','Monatsauswertung','Jahresauswertung','Werkstattkalender'].includes(sub)?'':`<button class="btn primary" id="add">＋ Eintrag hinzufügen</button>`}</div></div><button class="btn back" id="back">← Zurück zu ${page}</button><div class="module-content">${body}</div>`;
+ $('#back').onclick=()=>{sub='';render()};
+ if($('#add'))$('#add').onclick=()=>{if(sub==='Ärzte und Adressen'){openDoctorForm();return}if(sub==='Mitarbeiter'){openEmployeeForm();return}if(sub==='Fahrzeuge'){openRecordForm('Fahrzeuge');return}if(moduleSchemas[sub]){openRecordForm(sub);return}};
+ if($('#addVehicle'))$('#addVehicle').onclick=()=>openRecordForm('Fahrzeuge');
+ if($('#monthlyMileage'))$('#monthlyMileage').onclick=openMonthlyMileage;
+ if($('#addWorkshop'))$('#addWorkshop').onclick=()=>openRecordForm('Werkstattkalender');
+ document.querySelectorAll('[data-edit-record]').forEach(b=>b.onclick=()=>openRecordForm(sub,Number(b.dataset.editRecord)));
+ document.querySelectorAll('[data-delete-record]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.deleteRecord);if(confirm('Diesen Eintrag wirklich löschen?')){if(sub==='Werkstattkalender'){deleteWorkshopRecord(i)}else{const list=JSON.parse(localStorage.getItem('kvbase_'+sub)||'[]');list.splice(i,1);localStorage.setItem('kvbase_'+sub,JSON.stringify(list))}render()}});
+ if(sub==='Mitarbeiter'){
+   document.querySelectorAll('[data-edit-employee]').forEach(b=>b.onclick=()=>openEmployeeForm(Number(b.dataset.editEmployee)));
+   document.querySelectorAll('[data-delete-employee]').forEach(b=>b.onclick=()=>{let i=Number(b.dataset.deleteEmployee);if(confirm('Diesen Mitarbeiter wirklich löschen?')){items.splice(i,1);localStorage.setItem('kvbase_'+sub,JSON.stringify(items));render()}});
+ }
+ if(sub==='Jahresauswertung' && $('#statsYear'))$('#statsYear').onchange=()=>render();
+ if(sub==='Monatsauswertung'){
+ if($('#employeeStatsMonth'))$('#employeeStatsMonth').onchange=()=>render();
+ if($('#statsPrevMonth'))$('#statsPrevMonth').onclick=()=>{const el=$('#employeeStatsMonth');el.value=shiftMonth(el.value,-1);render()};
+ if($('#statsNextMonth'))$('#statsNextMonth').onclick=()=>{const el=$('#employeeStatsMonth');el.value=shiftMonth(el.value,1);render()};
+ if($('#statsOnlyWorked'))$('#statsOnlyWorked').onchange=e=>{statsOnlyWorked=e.target.checked;render()};
+}
+ if(sub==='Ärzte und Adressen'){
+   if($('#doctorSiteFilter'))$('#doctorSiteFilter').onchange=e=>{localStorage.setItem('kvbase_doctorSiteFilter',e.target.value);render()};
+   if($('#doctorSearch'))$('#doctorSearch').oninput=e=>{
+     const q=e.target.value.trim().toLocaleLowerCase('de');let shown=0;
+     document.querySelectorAll('.doctor-row[data-doctor-search]').forEach(row=>{const match=!q||row.dataset.doctorSearch.includes(q);row.style.display=match?'':'none';if(match)shown++});
+     const count=$('#doctorCount');if(count)count.textContent=`${shown} von ${document.querySelectorAll('.doctor-row[data-doctor-search]').length} Ärzten`;
+   };
+   document.querySelectorAll('[data-edit-doctor]').forEach(b=>b.onclick=()=>openDoctorForm(Number(b.dataset.editDoctor)));
+   document.querySelectorAll('[data-delete-doctor]').forEach(b=>b.onclick=()=>{let i=Number(b.dataset.deleteDoctor);if(confirm('Diesen Arzteintrag wirklich löschen?')){items.splice(i,1);localStorage.setItem('kvbase_'+sub,JSON.stringify(items));render()}});
+ }
+ if($('#export'))$('#export').onclick=()=>{let blob=new Blob([JSON.stringify({entries,workshops:getWorkshopRecords(),localStorage:Object.keys(localStorage).filter(k=>k.startsWith('kvbase_')).reduce((a,k)=>(a[k]=localStorage.getItem(k),a),{})},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='KV_BASE_Backup_'+key(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ if($('#import'))$('#import').onclick=()=>$('#importFile').click();
+ if($('#importFile'))$('#importFile').onchange=async e=>{
+   const file=e.target.files&&e.target.files[0];if(!file)return;
+   try{
+     const backup=JSON.parse(await file.text());
+     if(!backup||!Array.isArray(backup.entries)||!backup.localStorage||typeof backup.localStorage!=='object'||Array.isArray(backup.localStorage)){
+       alert('Die Datei ist keine gültige KV-BASE-Sicherung. Deine vorhandenen Daten wurden nicht verändert.');e.target.value='';return;
+     }
+     if(!confirm('Möchtest du diese Sicherung wirklich importieren? Alle aktuell gespeicherten KV-BASE-Daten werden durch den Stand der Datei ersetzt. Exportiere vorher eine aktuelle Sicherung, wenn du den jetzigen Stand behalten möchtest.')){e.target.value='';return;}
+     const tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries');
+     store.clear();backup.entries.forEach(item=>{if(item&&item.id!==undefined)store.put(item)});
+     await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Import abgebrochen'))});
+     Object.keys(localStorage).filter(k=>k.startsWith('kvbase_')).forEach(k=>localStorage.removeItem(k));
+     Object.entries(backup.localStorage).forEach(([k,v])=>{if(k.startsWith('kvbase_')&&typeof v==='string')localStorage.setItem(k,v)});
+     if(Array.isArray(backup.workshops)){
+       localStorage.setItem('kvbase_Werkstattkalender',JSON.stringify(backup.workshops));
+       localStorage.setItem('kvbase_workshops',JSON.stringify(backup.workshops));
+     }
+     entries=await all();alert('Die Datensicherung wurde erfolgreich importiert. KV BASE wird jetzt aktualisiert.');e.target.value='';render();
+   }catch(err){console.error(err);alert('Der Import ist fehlgeschlagen. Bitte prüfe die JSON-Datei. Deine vorhandenen Daten wurden, soweit der Fehler vor dem Speichern auftrat, nicht verändert.');e.target.value='';}
+ };
+}
+function probationEndDate(entryDate){
+ if(!entryDate)return null;
+ const parts=entryDate.split('-').map(Number);
+ if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return null;
+ const [year,month,day]=parts;
+ const targetMonthIndex=(month-1)+6;
+ const targetYear=year+Math.floor(targetMonthIndex/12);
+ const targetMonth=(targetMonthIndex%12)+1;
+ const lastDay=new Date(targetYear,targetMonth,0).getDate();
+ return new Date(targetYear,targetMonth-1,Math.min(day,lastDay),12,0,0,0);
+}
+function exactAge(value){
+ if(!value)return null;
+ const birth=new Date(value+'T12:00:00');
+ if(Number.isNaN(birth.getTime()))return null;
+ const today=new Date();
+ let years=today.getFullYear()-birth.getFullYear();
+ const anniversary=new Date(today.getFullYear(),birth.getMonth(),birth.getDate(),12,0,0,0);
+ if(today<anniversary)years--;
+ return years>=0?years:null;
+}
+function formatDate(value){
+ if(!value)return '';
+ const d=new Date(value+'T12:00:00');
+ return Number.isNaN(d.getTime())?'':fmt(d,{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function openEmployeeForm(index=null){
+ const list=JSON.parse(localStorage.getItem('kvbase_Mitarbeiter')||'[]');
+ const current=index===null?{firstName:'',lastName:'',birthDate:'',entryDate:'',exitDate:'',status:'Aktiv',employmentType:'Vollzeit',employeeGroup:'Standort',street:'',city:''}:list[index];
+ const overlay=document.createElement('div');overlay.className='modalbg show';overlay.id='employeeModal';
+ overlay.innerHTML=`<div class="modal employee-modal"><h2>${index===null?'Mitarbeiter hinzufügen':'Mitarbeiter bearbeiten'}</h2><form id="employeeForm"><div class="form"><div class="field"><label>Vorname</label><input id="empFirst" required value="${esc(current.firstName||'')}"></div><div class="field"><label>Nachname</label><input id="empLast" required value="${esc(current.lastName||'')}"></div><div class="field"><label>Geburtsdatum</label><input id="empBirth" type="date" value="${esc(current.birthDate||'')}"></div><div class="field"><label>Anstellungsart</label><select id="empType">${['Vollzeit','Teilzeit','Geringfügig beschäftigt (GfB)','Sonstige'].map(v=>`<option ${current.employmentType===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="field"><label>Eintrittsdatum</label><input id="empEntry" type="date" value="${esc(current.entryDate||'')}"></div><div class="field"><label>Austrittsdatum</label><input id="empExit" type="date" value="${esc(current.exitDate||'')}"></div><div class="field"><label>Status</label><select id="empStatus"><option ${current.status==='Aktiv'?'selected':''}>Aktiv</option><option ${current.status==='Nicht aktiv'?'selected':''}>Nicht aktiv</option></select></div><div class="field"><label>Mitarbeitergruppe</label><select id="empGroup"><option value="Standort" ${current.employeeGroup!=='Auswärtig'?'selected':''}>Standortmitarbeiter</option><option value="Auswärtig" ${current.employeeGroup==='Auswärtig'?'selected':''}>Auswärtiger Mitarbeiter</option></select></div><div class="field full employee-role-options"><label>Funktion am Standort</label><div><label class="inline-check"><input id="empSiteLead" type="checkbox" ${current.isSiteLead?'checked':''}> Standortleitung</label><label class="inline-check"><input id="empDeputy" type="checkbox" ${current.isDeputy?'checked':''}> Stellvertretung</label></div></div><div class="field"><label>Straße</label><input id="empStreet" autocomplete="address-line1" value="${esc(current.street||'')}" placeholder="Musterstraße"></div><div class="field"><label>Hausnummer</label><input id="empHouseNumber" autocomplete="address-line2" value="${esc(current.houseNumber||'')}" placeholder="25"></div><div class="field"><label>Postleitzahl</label><input id="empPostalCode" inputmode="numeric" autocomplete="postal-code" value="${esc(current.postalCode||'')}" placeholder="45127"></div><div class="field"><label>Ort</label><input id="empCity" autocomplete="address-level2" value="${esc(current.city||'')}" placeholder="Essen"></div><div class="field full employee-location-options"><label>Einsatzstandorte</label><div class="employee-location-checks">${['Essen','Mettmann','Rhein-Ruhr','Weitere Standorte'].map(site=>`<label class="inline-check"><input type="checkbox" name="empWorkLocation" value="${site}" ${(Array.isArray(current.workLocations)?current.workLocations:(current.employeeGroup==='Auswärtig'?[]:['Essen'])).includes(site)?'checked':''}> ${site}</label>`).join('')}</div><small class="muted">Mehrfachauswahl möglich. Bestehende Mitarbeiter ohne gespeicherte Standortauswahl werden zunächst Essen zugeordnet.</small></div></div><div class="actions"><button type="button" class="btn" id="employeeCancel">Abbrechen</button><button class="btn primary">Speichern</button></div></form></div>`;
+ document.body.appendChild(overlay);
+ $('#empExit').onchange=()=>{if($('#empExit').value&&$('#empStatus').value==='Aktiv')$('#empStatus').value='Nicht aktiv'};
+ $('#empStatus').onchange=()=>{if($('#empStatus').value==='Aktiv')$('#empExit').value=''};
+ $('#employeeCancel').onclick=()=>overlay.remove();
+ $('#employeeForm').onsubmit=e=>{e.preventDefault();const record={firstName:$('#empFirst').value.trim(),lastName:$('#empLast').value.trim(),birthDate:$('#empBirth').value,entryDate:$('#empEntry').value,exitDate:$('#empExit').value,status:$('#empStatus').value,employmentType:$('#empType').value,employeeGroup:$('#empGroup').value,isSiteLead:$('#empSiteLead').checked,isDeputy:$('#empDeputy').checked,street:$('#empStreet').value.trim(),houseNumber:$('#empHouseNumber').value.trim(),postalCode:$('#empPostalCode').value.trim(),city:$('#empCity').value.trim(),workLocations:[...document.querySelectorAll('input[name="empWorkLocation"]:checked')].map(el=>el.value),region:current.region||''};if(record.exitDate&&record.status==='Aktiv')record.status='Nicht aktiv';if(index===null)list.push(record);else list[index]=record;localStorage.setItem('kvbase_Mitarbeiter',JSON.stringify(list));overlay.remove();render()};
+}
+function openDoctorForm(index=null){
+ const list=getDoctorAddressBook();
+ const raw=index===null?{name:'',gender:'',street:'',houseNumber:'',postalCode:'',city:'',pickupType:'address',region:'',notes:''}:list[index];
+ const current={...raw,...doctorAddressParts(raw)};
+ const overlay=document.createElement('div');overlay.className='modalbg show';overlay.id='doctorModal';
+ overlay.innerHTML=`<div class="modal doctor-modal"><h2>${index===null?'Arzt hinzufügen':'Arzt bearbeiten'}</h2><form id="doctorForm"><div class="form">
+ <div class="field full"><label>Name des Arztes</label><input id="doctorName" required value="${esc(current.name||'')}" placeholder="Vorname Nachname"></div>
+ <div class="field"><label>Anrede</label><select id="doctorGender"><option value="">Keine Angabe</option><option ${current.gender==='Frau'?'selected':''}>Frau</option><option ${current.gender==='Mann'?'selected':''}>Mann</option></select></div>
+ <div class="field"><label>Standortzuordnung</label><select id="doctorSite"><option value="">Nicht festgelegt</option><option value="Essen" ${current.site==='Essen'?'selected':''}>Essen</option><option value="Mettmann" ${current.site==='Mettmann'?'selected':''}>Mettmann</option><option value="Beide" ${current.site==='Beide'?'selected':''}>Beide Standorte</option></select></div>  <div class="field"><label>Lage in Essen</label><select id="doctorRegion"><option value="">Nicht festgelegt</option><option ${current.region==='Norden'?'selected':''}>Norden</option><option ${current.region==='Süden'?'selected':''}>Süden</option></select></div>
+ <div class="field full"><label>Abholort</label><select id="doctorPickup"><option value="address" ${(!current.pickupType||current.pickupType==='address')?'selected':''}>Adresse des Arztes</option><option value="hospital" ${current.pickupType==='hospital'?'selected':''}>Abholung am Krankenhaus (Philippusstift)</option><option value="unknown" ${current.pickupType==='unknown'?'selected':''}>Abholort unbekannt / wechselnd</option></select></div>
+ <div id="doctorAddressFields" class="form full" style="grid-template-columns:2fr 1fr 1fr 2fr">
+ <div class="field"><label>Straße</label><input id="doctorStreet" value="${esc(current.street||'')}" placeholder="Straße"></div><div class="field"><label>Hausnummer</label><input id="doctorHouse" value="${esc(current.houseNumber||'')}" placeholder="Nr."></div><div class="field"><label>PLZ</label><input id="doctorPostal" value="${esc(current.postalCode||'')}" placeholder="45127" maxlength="5"></div><div class="field"><label>Ort</label><input id="doctorCity" value="${esc(current.city||'')}" placeholder="Essen"></div>
+ <div class="field full"><label>Gesamte Adresse</label><div class="address-preview" id="doctorAddressPreview"></div></div></div>
+ <div class="field full"><label>Bemerkungen / Besonderheiten</label><textarea id="doctorNotes" rows="2" placeholder="z. B. Hinweise zur Abholung, Besonderheiten ...">${esc(current.notes||'')}</textarea></div>
+ </div><div class="actions"><button type="button" class="btn" id="doctorCancel">Abbrechen</button><button class="btn primary">Speichern</button></div></form></div>`;
+ document.body.appendChild(overlay);
+ const $d=id=>overlay.querySelector('#'+id);
+ const updatePreview=()=>{$d('doctorAddressPreview').textContent=[$d('doctorStreet').value.trim()+' '+$d('doctorHouse').value.trim(),$d('doctorPostal').value.trim()+' '+$d('doctorCity').value.trim()].map(s=>s.trim()).filter(Boolean).join(', ')||'Noch keine Adresse eingetragen'};
+ const updatePickup=()=>{const v=$d('doctorPickup').value,fields=$d('doctorAddressFields');if(v==='hospital'){$d('doctorStreet').value='Hülsmannstraße';$d('doctorHouse').value='17';$d('doctorPostal').value='45355';$d('doctorCity').value='Essen';fields.style.display='grid';['doctorStreet','doctorHouse','doctorPostal','doctorCity'].forEach(id=>$d(id).readOnly=true)}else if(v==='unknown'){['doctorStreet','doctorHouse','doctorPostal','doctorCity'].forEach(id=>{$d(id).value='';$d(id).readOnly=true});fields.style.display='none'}else{['doctorStreet','doctorHouse','doctorPostal','doctorCity'].forEach(id=>$d(id).readOnly=false);fields.style.display='grid'}updatePreview()};
+ ['doctorStreet','doctorHouse','doctorPostal','doctorCity'].forEach(id=>$d(id).oninput=updatePreview);
+ $d('doctorPickup').onchange=updatePickup;$d('doctorCancel').onclick=()=>overlay.remove();
+ updatePickup();
+ $d('doctorForm').onsubmit=e=>{e.preventDefault();const p=doctorAddressParts({street:$d('doctorStreet').value.trim(),houseNumber:$d('doctorHouse').value.trim(),postalCode:$d('doctorPostal').value.trim(),city:$d('doctorCity').value.trim()});const record={...raw,name:$d('doctorName').value.trim(),gender:$d('doctorGender').value,street:p.street,houseNumber:p.houseNumber,postalCode:p.postalCode,city:p.city,pickupType:$d('doctorPickup').value,site:$d('doctorSite').value,region:$d('doctorRegion').value,notes:$d('doctorNotes').value.trim()};if(record.pickupType==='unknown'){record.street='';record.houseNumber='';record.postalCode='';record.city=''}if(index===null)list.push(record);else list[index]=record;localStorage.setItem('kvbase_Ärzte und Adressen',JSON.stringify(list));overlay.remove();render()};
+}
+function diaryEntryComplete(e){if(!e)return false;if(['Frei','Urlaub','Krankheit','Standby'].includes(e.type))return true;if(!e.start||!e.end||e.startKm===''||e.startKm==null||e.endKm===''||e.endKm==null)return false;const blocks=e.blocks||[];return blocks.length>0&&blocks.every(b=>(b.doctor||'').trim()&&b.start&&b.end)}
+function calendar(){
+ let now=new Date();now.setHours(0,0,0,0);let anchor=new Date(now.getFullYear(),now.getMonth()+offset,1);let start=new Date(anchor.getFullYear(),anchor.getMonth(),1),end=new Date(anchor.getFullYear(),anchor.getMonth()+1,0),today=key(now);
+ let days=mode==='week'?Array.from({length:7},(_,i)=>{let d=monday(now);d.setDate(d.getDate()+offset*7+i);return d}):Array.from({length:end.getDate()},(_,i)=>new Date(anchor.getFullYear(),anchor.getMonth(),i+1));
+ let title=mode==='week'?`${fmt(days[0],{day:'2-digit',month:'2-digit'})} – ${fmt(days[6],{day:'2-digit',month:'2-digit',year:'numeric'})}`:fmt(anchor,{month:'long',year:'numeric'});
+ const workshopAll=getWorkshopRecords().map((x,i)=>({...x,_index:i})).filter(x=>x.status!=='Erledigt'&&x.status!=='Abgesagt'&&(x.date||'')>=today).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const fleet=JSON.parse(localStorage.getItem('kvbase_Fahrzeuge')||'[]').map(v=>(v.plate||'').trim()).filter(Boolean);
+ const workshopByDate=new Map();workshopAll.forEach(x=>{if(!workshopByDate.has(x.date))workshopByDate.set(x.date,[]);workshopByDate.get(x.date).push(x)});
+ const upcoming=[];workshopByDate.forEach((items,date)=>{
+  const expanded=items.flatMap(x=>(Array.isArray(x.vehicles)&&x.vehicles.length?x.vehicles:(x.vehicle||'').split(',').map(v=>v.trim()).filter(Boolean)).map(vehicle=>({...x,vehicle})));
+  const covered=new Set(expanded.map(x=>(x.vehicle||'').trim().toLowerCase()).filter(Boolean));
+  const allFleet=fleet.length>0&&fleet.every(p=>covered.has(p.toLowerCase()));
+  if(allFleet){upcoming.push({date,group:true,items:expanded})}
+  else expanded.forEach(x=>upcoming.push({...x,group:false}));
+ });
+ const upcomingDisplay=upcoming.slice(0,5);
+ const staff=JSON.parse(localStorage.getItem('kvbase_Mitarbeiter')||'[]');
+ const birthdays=staff.filter(x=>(x.status||'Aktiv')==='Aktiv'&&x.birthDate&&Number(x.birthDate.slice(5,7))===anchor.getMonth()+1).sort((a,b)=>Number(a.birthDate.slice(8,10))-Number(b.birthDate.slice(8,10)));
+ let content=mode==='week'?days.map(d=>{let beforeStart=d<new Date(2026,3,1),e=entries.find(x=>x.date===key(d));return `<div class="day ${key(d)===today?'today':''} ${beforeStart?'before-start':''}" ${beforeStart?'':'data-date="'+key(d)+'"'}><div><b>${fmt(d,{weekday:'long'})}</b><div class="muted">${fmt(d,{day:'2-digit',month:'long',year:'numeric'})}</div></div><div>${beforeStart?'<span class="muted">Vor Firmenstart</span>':e?`<span class="dot ${diaryEntryComplete(e)?'green':'orange'}"></span><b>${e.type}</b><div class="muted">${e.type==='Standby'?(e.location||'Standort fehlt')+' · 2h gutgeschrieben':`${e.start||''} ${e.end?'– '+e.end:''}`}</div>`:'<span class="dot"></span>Kein Eintrag'}</div><div class="vehicle muted">${beforeStart?'':e?.vehicle||''}${e&&e.startKm!==''&&e.startKm!=null&&e.endKm!==''&&e.endKm!=null?`<br>${Math.max(0,Number(e.endKm)-Number(e.startKm)).toLocaleString('de-DE')} km`:''}</div><div class="state muted">${beforeStart?'':e?(diaryEntryComplete(e)?'Vollständig':'In Bearbeitung'):'Offen'}</div></div>`}).join(''):`<div class="monthgrid">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<div class="weekday">${x}</div>`).join('')}${Array.from({length:(start.getDay()+6)%7},()=>'<div class="cell blank"></div>').join('')}${days.map(d=>{let e=entries.find(x=>x.date===key(d));return `<div class="cell ${key(d)===today?'today':''}" data-date="${key(d)}"><b>${d.getDate()}</b>${e?`<span class="event ${diaryEntryComplete(e)?'complete':'in-progress'}">${e.type}${e.type==='Standby'?' · '+(e.location||'Standort fehlt'):(e.start?' · '+e.start:'')}</span>`:''}</div>`}).join('')}</div>`;
+ $('#view').innerHTML=`<div class="head"><div><div class="eyebrow">PERSÖNLICHER DIENSTKALENDER</div><h1>Kalender</h1><div class="sub">Dienste, persönliche Einträge und Werkstatttermine.</div></div><button class="btn primary" id="newDuty">＋ Dienst eintragen</button></div><div class="panel"><div class="toolbar"><button class="btn" id="prev">‹</button><b class="label">${title}</b><button class="btn" id="next">›</button><button class="btn" id="today">Heute</button><span class="spacer"></span><button class="btn" id="toggle">${mode==='week'?'Monatsübersicht':'Wochenübersicht'}</button></div><div class="${mode==='week'?'days':''}">${content}</div></div><section class="workshop"><div class="workhead"><div><div class="eyebrow">STANDORT · FAHRZEUGE</div><h2>Werkstatttermine</h2><div class="muted">Anstehende Wartungen, HU-Termine und Reparaturen</div></div><button class="btn" id="newWorkshop">＋ Termin hinzufügen</button></div>${upcomingDisplay.length?upcomingDisplay.map(x=>x.group?`<div class="workrow workshop-group-row"><div class="workdate">${formatDate(x.date)}<small>${x.items.length} Fahrzeuge</small></div><div class="workdesc"><b>Alle Fahrzeuge · Werkstatttermine</b><div class="muted">${esc([...new Set(x.items.map(a=>a.appointmentType||'Werkstatttermin'))].join(', '))} · ${esc([...new Set(x.items.map(a=>a.place).filter(Boolean))].join(', '))}</div><div class="workshop-group-vehicles">${x.items.map(a=>`<span>${esc(a.vehicle||'Fahrzeug offen')} <button type="button" class="workshop-mini-remove" data-home-delete-workshop="${a._index}" title="Diesen Fahrzeugtermin entfernen">×</button></span>`).join('')}</div></div><span class="muted">Geplant</span></div>`:`<div class="workrow"><div class="workdate">${formatDate(x.date)}<small>${x.time||''}</small></div><div class="workdesc"><b>${esc(x.appointmentType||'Werkstatttermin')} · ${esc(x.vehicle||'Kein Fahrzeug')}</b><div class="muted">${esc(x.place||'')} ${esc(x.notes||'')}</div></div><span class="muted">${esc(x.status||'Geplant')}</span><button class="btn" data-home-delete-workshop="${x._index}">Entfernen</button></div>`).join(''):'<p class="muted">Keine anstehenden Werkstatttermine.</p>'}</section><section class="workshop birthday-panel"><div class="workhead"><div><div class="eyebrow">STANDORT · MITARBEITER</div><h2>Geburtstage im ${fmt(anchor,{month:'long'})}</h2><div class="muted">Geburtstage der Mitarbeiter im ausgewählten Kalendermonat</div></div><span class="birthday-count">${birthdays.length}</span></div>${birthdays.length?birthdays.map(x=>{const day=Number(x.birthDate.slice(8,10)),age=x.birthDate?anchor.getFullYear()-Number(x.birthDate.slice(0,4)):null;return `<div class="workrow"><div class="workdate">${String(day).padStart(2,'0')}.${String(anchor.getMonth()+1).padStart(2,'0')}.<small>${age&&age>0?'wird '+age:''}</small></div><div class="workdesc"><b>${esc(x.firstName+' '+x.lastName)}</b><div class="muted">Geburtstag</div></div><span class="muted">${x.status==='Aktiv'?'Aktiv':'Nicht aktiv'}</span></div>`}).join(''):'<p class="muted">In diesem Monat sind keine Geburtstage hinterlegt.</p>'}</section>`;
+ $('#prev').onclick=()=>{offset--;calendar()};$('#next').onclick=()=>{offset++;calendar()};$('#today').onclick=()=>{const now=new Date();if(mode==='month')offset=(now.getFullYear()-2026)*12+(now.getMonth()-3);else{const base=monday(new Date(2026,3,1)),cur=monday(now);offset=Math.round((cur-base)/604800000)}calendar()};$('#toggle').onclick=()=>{mode=mode==='week'?'month':'week';offset=0;calendar()};$('#newDuty').onclick=()=>openDuty();document.querySelectorAll('[data-date]').forEach(x=>x.onclick=()=>openDuty(x.dataset.date));$('#newWorkshop').onclick=()=>openRecordForm('Werkstattkalender');document.querySelectorAll('[data-home-delete-workshop]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const i=Number(b.dataset.homeDeleteWorkshop);if(confirm('Diesen Werkstatttermin aus dem Standort-Werkstattkalender entfernen?')){if(deleteWorkshopRecord(i)){calendar()}}});
+}
+let editingDutyId=null,editingBlocks=[];
+function doctorAddressParts(x={}){let street=x.street||'',house=x.houseNumber||'',postal=x.postalCode||'',city=x.city||'';if(!house&&!postal&&street){const m=street.match(/^(.*)\s+(\d+[a-zA-Z]?)$/);if(m){street=m[1];house=m[2]}}if(!postal&&city){const m=city.match(/^(\d{5})\s+(.*)$/);if(m){postal=m[1];city=m[2]}}const line1=[street,house].filter(Boolean).join(' '),line2=[postal,city].filter(Boolean).join(' ');return {street,houseNumber:house,postalCode:postal,city,full:[line1,line2].filter(Boolean).join(', ')}}
+function getDoctorAddressBook(){
+ const keys=['kvbase_Ärzte und Adressen','kvbase_Arzte und Adressen','kvbase_Ärzte','kvbase_Arzte','kvbase_Doctors','kvbase_doctors'];
+ const merged=[],seen=new Set();
+ for(const keyName of keys){
+  try{
+   const raw=localStorage.getItem(keyName);if(!raw)continue;
+   const data=JSON.parse(raw);if(!Array.isArray(data))continue;
+   for(const doctor of data){
+    if(!doctor||typeof doctor!=='object')continue;
+    const name=String(doctor.name||'').trim();if(!name)continue;
+    const id=name.toLocaleLowerCase('de');
+    if(!seen.has(id)){seen.add(id);merged.push(doctor)}
+    else{
+     const index=merged.findIndex(x=>String(x.name||'').trim().toLocaleLowerCase('de')===id);
+     if(index>=0)merged[index]={...doctor,...merged[index]};
+    }
+   }
+  }catch(err){console.warn('Adressverzeichnis konnte nicht gelesen werden:',keyName,err)}
+ }
+ return merged;
+}
+function saveDoctorFromBlock(block){if(block.doctorStatus==='notReported')return;const name=(block.doctor||'').trim();if(!name)return;const list=getDoctorAddressBook();const found=list.findIndex(x=>(x.name||'').trim().toLocaleLowerCase('de')===name.toLocaleLowerCase('de'));const record={name,street:(block.street||'').trim(),city:(block.city||'').trim()};if(found>=0){if(record.street||record.city){list[found]={...list[found],...record}}}else list.push(record);localStorage.setItem('kvbase_Ärzte und Adressen',JSON.stringify(list))}
+function ensureDoctorDatalist(){let list=$('#doctorAddressOptions');if(!list){list=document.createElement('datalist');list.id='doctorAddressOptions';document.body.appendChild(list)}list.innerHTML=getDoctorAddressBook().map(x=>`<option value="${esc(x.name||'')}"></option>`).join('')}
+function blockMarkup(b,i){
+ const notReported=b.doctorStatus==='notReported'||b.doctor==='Arzt hat sich nicht gemeldet';
+ return `<div class="block-card" data-block="${i}"><div class="block-title"><span>${i===0?"Erster Arzt":"Weiterer Arzt"} · ${i+1}</span><button type="button" class="block-remove" data-remove="${i}">Entfernen</button></div><div class="block-fields"><div class="field"><label>Arztstatus</label><select data-field="doctorStatus"><option value="known" ${notReported?'':'selected'}>Arzt bekannt</option><option value="notReported" ${notReported?'selected':''}>Arzt hat sich nicht gemeldet</option></select></div><div class="field"><label>Arzt / Zuordnung</label><input data-field="doctor" value="${esc(notReported?'':(b.doctor||''))}" placeholder="Arzt suchen oder Namen eingeben" autocomplete="off" ${notReported?'disabled':''}><div class="doctor-suggestions" data-doctor-suggestions hidden></div></div><div class="field"><label>Beginn</label><input data-field="start" type="time" value="${b.start||''}"></div><div class="field"><label>Ende</label><input data-field="end" type="time" value="${b.end||''}"></div><div class="field"><label>Fahrten / Einsätze für diesen Arzt</label><input data-field="doctorTrips" type="number" min="0" step="1" value="${Number(b.doctorTrips||0)}" placeholder="0"></div><div class="field"><label>Adresse (Straße + Hausnummer)</label><input data-field="street" value="${esc(b.street||'')}" placeholder="Musterstraße 25" ${notReported?'disabled':''}></div><div class="field"><label>PLZ und Ort</label><input data-field="city" value="${esc(b.city||'')}" placeholder="45127 Essen" ${notReported?'disabled':''}></div><div class="field full"><label>Gesamte Adresse zum Kopieren</label><div class="address-preview" data-address>${esc([b.street,b.city].filter(Boolean).join(', '))||'Noch keine Adresse eingetragen'}</div></div></div></div>`
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function syncDutyTrips(){
+ const total=(editingBlocks||[]).reduce((sum,b)=>sum+Math.max(0,Number(b.doctorTrips)||0),0);
+ const field=$('#trips');
+ if(field)field.value=String(total);
+ return total;
+}
+function collectBlocks(){
+ document.querySelectorAll('.block-card').forEach(el=>{
+  const i=Number(el.dataset.block),b=editingBlocks[i]||{};
+  el.querySelectorAll('[data-field]').forEach(f=>b[f.dataset.field]=f.dataset.field==='doctorTrips'?(f.value===''?0:Math.max(0,Number(f.value)||0)):f.value);
+  if(b.doctorStatus==='notReported'){b.doctor='';b.street='';b.city=''}
+  editingBlocks[i]=b;
+ });
+ syncDutyTrips();
+}
+function drawBlocks(){
+ if(!$('#blocksList'))return;
+ $('#blocksList').innerHTML=editingBlocks.length?editingBlocks.map(blockMarkup).join(''):'<div class="blocks-empty">Noch keine Einsatzblöcke angelegt.</div>';
+ document.querySelectorAll('.block-card [data-field="doctorStatus"]').forEach(f=>f.onchange=()=>{
+  collectBlocks();
+  const i=Number(f.closest('.block-card').dataset.block),b=editingBlocks[i];
+  if(f.value==='notReported'){b.doctorStatus='notReported';b.doctor='';b.street='';b.city=''}
+  else b.doctorStatus='known';
+  drawBlocks();
+ });
+ document.querySelectorAll('.block-card [data-field]').forEach(f=>{
+  f.oninput=()=>{
+   collectBlocks();
+   const card=f.closest('.block-card'),i=Number(card.dataset.block),b=editingBlocks[i];
+   if(f.dataset.field==='doctor'){
+    b.doctorStatus='known';
+    const query=f.value.trim().toLocaleLowerCase('de');
+    const matches=getDoctorAddressBook().filter(x=>(x.name||'').toLocaleLowerCase('de').includes(query)).slice(0,12);
+    const menu=card.querySelector('[data-doctor-suggestions]');
+    if(menu){menu.innerHTML=matches.map((x,j)=>`<button type="button" class="doctor-suggestion" data-doctor-index="${j}">${esc(x.name||'')}</button>`).join('');menu.hidden=!query||!matches.length;menu._matches=matches}
+    const match=getDoctorAddressBook().find(x=>(x.name||'').trim().toLocaleLowerCase('de')===query);
+    if(match)applyDoctorToBlock(match,card,b);
+   }else{
+    const preview=card.querySelector('[data-address]');
+    if(preview)preview.textContent=[b.street,b.city].filter(Boolean).join(', ')||'Noch keine Adresse eingetragen';
+   }
+  };
+  f.onchange=()=>{if(f.dataset.field==='doctor'){const name=f.value.trim().toLocaleLowerCase('de'),match=getDoctorAddressBook().find(x=>(x.name||'').trim().toLocaleLowerCase('de')===name);if(match){collectBlocks();applyDoctorToBlock(match,f.closest('.block-card'),editingBlocks[Number(f.closest('.block-card').dataset.block)])}}};
+ });
+ document.querySelectorAll('.doctor-suggestions').forEach(menu=>{
+  const chooseDoctor=e=>{
+   const btn=e.target.closest('[data-doctor-index]');if(!btn)return;
+   e.preventDefault();e.stopPropagation();
+   const card=menu.closest('.block-card'),matches=menu._matches||[],doctor=matches[Number(btn.dataset.doctorIndex)];
+   if(!doctor)return;
+   const input=card.querySelector('[data-field="doctor"]');
+   input.value=doctor.name||'';
+   collectBlocks();
+   const b=editingBlocks[Number(card.dataset.block)];
+   if(!b)return;
+   applyDoctorToBlock(doctor,card,b);
+   menu.hidden=true;
+   input.focus();
+  };
+  menu.onclick=chooseDoctor;
+  menu.onpointerdown=e=>{if(e.target.closest('[data-doctor-index]'))e.preventDefault()};
+ });
+ document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{collectBlocks();editingBlocks.splice(Number(b.dataset.remove),1);drawBlocks()});
+}
+function applyDoctorToBlock(match,card,b){
+ const a=doctorAddressParts(match);
+ b.doctor=match.name||b.doctor;b.doctorStatus='known';
+ b.street=match.pickupType==='unknown'?'':(a.street+(a.houseNumber?' '+a.houseNumber:''));
+ b.city=match.pickupType==='unknown'?'':(a.postalCode+(a.city?' '+a.city:'')).trim();
+ if(match.pickupType==='hospital'){b.street='Hülsmannstraße 17';b.city='45355 Essen'}
+ const street=card.querySelector('[data-field="street"]'),city=card.querySelector('[data-field="city"]');
+ if(street)street.value=b.street;if(city)city.value=b.city;
+ const preview=card.querySelector('[data-address]');
+ if(preview)preview.textContent=[b.street,b.city].filter(Boolean).join(', ')||'Noch keine Adresse eingetragen';
+}
+function openDuty(d=key(new Date())){
+ const existing=entries.find(x=>x.date===d);editingDutyId=existing?.id||null;
+ $('#date').value=d;$('#type').value=existing?.type||'Dienst';$('#standbyLocation').value=existing?.location||'';$('#blocksSection').style.display=['Frei','Urlaub','Krankheit','Standby'].includes($('#type').value)?'none':'block';$('#start').value=existing?.start||'19:00';$('#end').value=existing?.end||'07:00';$('#vehicle').value=existing?.vehicle||'';$('#trips').value=existing?.trips??'';$('#startKm').value=existing?.startKm??'';$('#endKm').value=existing?.endKm??'';updateDutyTypeFields();
+ editingBlocks=JSON.parse(JSON.stringify(existing?.blocks||[]));drawBlocks();syncDutyTrips();$('#modal').classList.add('show');
+}
+$('#addBlock').onclick=()=>{collectBlocks();let start=editingBlocks.length?editingBlocks[editingBlocks.length-1].end:$('#start').value;editingBlocks.push({doctor:'',doctorStatus:'known',doctorTrips:0,start:start||'',end:$('#end').value||'',street:'',city:''});if(editingBlocks.length>1){editingBlocks[editingBlocks.length-2].end=start||''}drawBlocks();syncDutyTrips()};
+function updateDutyTypeFields(){syncDutyTrips();const type=$('#type').value,isStandby=type==='Standby',noDutyTime=['Frei','Urlaub','Krankheit','Standby'].includes(type);$('#standbyLocationWrap').style.display=isStandby?'':'none';$('#blocksSection').style.display=noDutyTime?'none':'block';$('#start').closest('.field').style.display=noDutyTime?'none':'';$('#end').closest('.field').style.display=noDutyTime?'none':'';$('#vehicle').closest('.field').style.display=noDutyTime?'none':'';$('#trips').closest('.field').style.display=noDutyTime?'none':'';$('#startKmWrap').style.display=noDutyTime?'none':'';$('#endKmWrap').style.display=noDutyTime?'none':'';let note=$('#standbyCreditNote');if(isStandby){if(!note){note=document.createElement('div');note.id='standbyCreditNote';note.className='field full';note.innerHTML='<div class="muted" style="padding:10px 12px;border:1px solid var(--line);border-radius:8px">Standby ohne Uhrzeit. Dafür werden automatisch <b>2 Stunden</b> gutgeschrieben und bezahlt.</div>';$('#type').closest('.field').after(note)}}else if(note)note.remove()}const diaryShiftDefaults={Tag:['07:00','19:00'],Nacht:['19:00','07:00'],Früh:['13:00','22:00'],Spät:['22:00','07:00'],'Nacht kurz':['19:00','01:00']};
+$('#type').onchange=()=>{updateDutyTypeFields();const preset=diaryShiftDefaults[$('#type').value];if(preset){$('#start').value=preset[0];$('#end').value=preset[1];if(editingBlocks.length===1){editingBlocks[0].start=preset[0];editingBlocks[0].end=preset[1];drawBlocks()}else if(editingBlocks.length>1){editingBlocks[0].start=preset[0];editingBlocks[editingBlocks.length-1].end=preset[1];drawBlocks()}}};
+$('#start').onchange=()=>{if(editingBlocks.length===1&&!editingBlocks[0].start)editingBlocks[0].start=$('#start').value;drawBlocks()};
+$('#end').onchange=()=>{if(editingBlocks.length){editingBlocks[editingBlocks.length-1].end=$('#end').value;drawBlocks()}};
+$('#cancel').onclick=()=>$('#modal').classList.remove('show');
+$('#form').onsubmit=async e=>{e.preventDefault();collectBlocks();let type=$('#type').value;if(type==='Standby'&&!$('#standbyLocation').value){alert('Bitte wähle den Standort für den Standby aus.');$('#standbyLocation').focus();return}let x={id:editingDutyId||$('#date').value,date:$('#date').value,type,start:$('#start').value,end:$('#end').value,vehicle:$('#vehicle').value,trips:Number($('#trips').value||0),startKm:$('#startKm').value===''?'':Number($('#startKm').value),endKm:$('#endKm').value===''?'':Number($('#endKm').value),location:type==='Standby'?$('#standbyLocation').value:'',blocks:editingBlocks};if(['Frei','Urlaub','Krankheit','Standby'].includes(type)){x.start='';x.end='';x.vehicle='';x.trips=0;x.startKm='';x.endKm='';x.blocks=[]}if(x.blocks.length){x.blocks[0].start=x.blocks[0].start||x.start;x.blocks[x.blocks.length-1].end=x.end||x.blocks[x.blocks.length-1].end}x.blocks.forEach(saveDoctorFromBlock);await save(x);entries=await all();$('#modal').classList.remove('show');render()};
+function getWorkshopRecords(){let records=JSON.parse(localStorage.getItem('kvbase_Werkstattkalender')||'[]');if(!records.length){const legacy=JSON.parse(localStorage.getItem('kvbase_workshops')||'[]');if(legacy.length){records=legacy.map(x=>({date:x.date||'',time:x.time||'',vehicle:x.vehicle||'',appointmentType:x.appointmentType||x.type||'Werkstatt',place:x.place||'',status:x.status||'Geplant',notes:x.notes||x.note||''}));localStorage.setItem('kvbase_Werkstattkalender',JSON.stringify(records));}}return records}
+function deleteWorkshopRecord(index){
+ const records=getWorkshopRecords();
+ if(!Number.isInteger(index)||index<0||index>=records.length)return false;
+ records.splice(index,1);
+ localStorage.setItem('kvbase_Werkstattkalender',JSON.stringify(records));
+ return true;
+}
+
+let allDutyEditId=null;let dutySiteFilters=['Essen','Mettmann','Ohne Standort'];
+function easterSunday(year){const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;return new Date(year,month-1,day)}
+function isNrwHoliday(date){const d=new Date(date+'T12:00:00'),y=d.getFullYear(),e=easterSunday(y),fmtDate=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`,add=(x,n)=>{let z=new Date(x);z.setDate(z.getDate()+n);return fmtDate(z)};const fixed=[`${y}-01-01`,`${y}-05-01`,`${y}-10-03`,`${y}-11-01`,`${y}-12-24`,`${y}-12-25`,`${y}-12-26`,`${y}-12-31`],movable=[add(e,-2),add(e,1),add(e,39),add(e,50),add(e,60)];return fixed.includes(date)||movable.includes(date)}
+function shiftTypesForDate(date){if(isNrwHoliday(date))return ['Tag','Nacht'];const day=new Date(date+'T12:00:00').getDay();return ({1:['Nacht'],2:['Nacht'],3:['Früh','Spät'],4:['Nacht','Nacht kurz'],5:['Früh','Spät'],6:['Tag','Nacht'],0:['Tag','Nacht']})[day]||[]}
+function doctorPeriodsForDate(date,vehicle){
+ const day=new Date(date+'T12:00:00').getDay();
+ const holiday=isNrwHoliday(date);
+ const periods=[];
+ // Weekends and NRW public holidays use the full day/night deployment.
+ if(holiday||day===0||day===6){
+  if(['ES01','ES02','ES03','ME01','ME02'].includes(vehicle))periods.push({period:'07-19',label:'07:00–19:00'});
+  if(['ES01','ES02','ME01'].includes(vehicle))periods.push({period:'19-01',label:'19:00–01:00'},{period:'01-07',label:'01:00–07:00'});
+  return periods;
+ }
+ // Monday and Tuesday: overnight deployment with a doctor change at 01:00.
+ if(day===1||day===2){
+  if(['ES01','ES02','ME01'].includes(vehicle))periods.push({period:'19-01',label:'19:00–01:00'},{period:'01-07',label:'01:00–07:00'});
+  return periods;
+ }
+ // Wednesday: late service is operated by ES01 only.
+ if(day===3){
+  if(['ES01','ES02','ME01'].includes(vehicle))periods.push({period:'13-22',label:'13:00–22:00'});
+  if(vehicle==='ES01'||vehicle==='ME01')periods.push({period:'22-07',label:'22:00–07:00'});
+  return periods;
+ }
+ // Thursday: all active night vehicles allow a doctor change at 01:00.
+ if(day===4){
+  if(['ES01','ES02','ME01'].includes(vehicle))periods.push({period:'19-01',label:'19:00–01:00'},{period:'01-07',label:'01:00–07:00'});
+  return periods;
+ }
+ // Friday: all three vehicles have early and late coverage.
+ if(day===5){
+  if(['ES01','ES02','ME01'].includes(vehicle))periods.push({period:'13-22',label:'13:00–22:00'},{period:'22-07',label:'22:00–07:00'});
+  return periods;
+ }
+ return periods;
+}
+function getDoctorAssignments(){try{return JSON.parse(localStorage.getItem('kvbase_ArztDienstplan')||'[]')}catch(e){return []}}
+function getDoctorForDuty(duty){
+ if(!duty||!duty.date||!duty.vehicle)return '';
+ const assignments=getDoctorAssignments().filter(x=>x.date===duty.date&&x.vehicle===duty.vehicle&&x.doctorName);
+ const toMinutes=value=>{const [h,m]=String(value||'').split(':').map(Number);return Number.isFinite(h)&&Number.isFinite(m)?h*60+m:null};
+ const start=toMinutes(duty.start),rawEnd=toMinutes(duty.end);
+ const windows=doctorPeriodsForDate(duty.date,duty.vehicle).map(w=>{
+  const bounds={'07-19':[7*60,19*60],'13-22':[13*60,22*60],'19-01':[19*60,25*60],'01-07':[25*60,31*60],'19-22':[19*60,22*60],'22-07':[22*60,31*60],'19-07':[19*60,31*60]}[w.period];
+  const starts={'07-19':'07:00','13-22':'13:00','19-01':'19:00','01-07':'01:00','19-22':'19:00','22-07':'22:00','19-07':'19:00'};
+  return {period:w.period,start:bounds[0],end:bounds[1],time:starts[w.period]};
+ });
+ const matched=start===null||rawEnd===null?windows:windows.filter(w=>{const end=rawEnd<=start?rawEnd+1440:rawEnd;return start<w.end&&end>w.start});
+ const chosen=matched.map(w=>({time:w.time,doctor:(assignments.find(a=>a.period===w.period)||{}).doctorName||''})).filter(x=>x.doctor);
+ if(!chosen.length)return '';
+ const unique=[...new Set(chosen.map(x=>x.doctor))];
+ if(unique.length===1)return unique[0];
+ return chosen.map(x=>x.time+' '+x.doctor).join('\n');
+}
+let dutyAutoRefreshStarted=false;let teamCalendarCollapsed=false;let overviewSiteFilters=['Essen'];let showPastOverview=false;let overviewWeekOffset=0;function renderAllDuties(){if(!dutyAutoRefreshStarted){dutyAutoRefreshStarted=true;setInterval(()=>{if(page==='Dienstübersicht')renderAllDuties()},60000)}
+ const now=new Date(),defaultMonth=now.toISOString().slice(0,7);
+ const month=$('#allDutyMonth')?$('#allDutyMonth').value:defaultMonth;
+ const staff=JSON.parse(localStorage.getItem('kvbase_Mitarbeiter')||'[]');
+ const storedDuties=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]');let dutyLocationsChanged=false;const nowStamp=new Date();storedDuties.forEach(x=>{const mapped=locationForVehicle(x.vehicle);if(mapped&&x.location!==mapped){x.location=mapped;dutyLocationsChanged=true;}if(x.status==='Geplant'&&x.date&&x.start){const scheduledStart=new Date(`${x.date}T${x.start}:00`);if(!Number.isNaN(scheduledStart.getTime())&&nowStamp>=scheduledStart){x.status='Durchgeführt';x.statusAuto=true;dutyLocationsChanged=true;}}});if(dutyLocationsChanged)localStorage.setItem('kvbase_AlleDienste',JSON.stringify(storedDuties));
+ const chosen=$('#allDutyEmployee')?$('#allDutyEmployee').value:'';
+ const selectableStaff=staff.filter(x=>showInactiveDutyStaff||(x.status||'Aktiv')==='Aktiv').sort((a,b)=>{
+  const roleRank=x=>x.isSiteLead?0:x.isDeputy?1:2;
+  const roleDifference=roleRank(a)-roleRank(b);
+  if(roleDifference)return roleDifference;
+  const surname=(a.lastName||'').localeCompare(b.lastName||'','de',{sensitivity:'base'});
+  return surname||(a.firstName||'').localeCompare(b.firstName||'','de',{sensitivity:'base'});
+ });
+ const firstSelectable=selectableStaff[0]||{};
+ const chosenIsVisible=selectableStaff.some(x=>[x.firstName,x.lastName].filter(Boolean).join(' ')===chosen);
+ // Beim ersten Öffnen den nach Funktion sortierten ersten Mitarbeiter wählen,
+ // damit die Standortleitung und nicht der erste Datensatz der Mitarbeiterliste angezeigt wird.
+ const defaultEmployee=[firstSelectable.firstName,firstSelectable.lastName].filter(Boolean).join(' ');
+ const selected=chosen==='__ALL__'?'__ALL__':(chosenIsVisible?chosen:defaultEmployee);
+ const allEmployeesView=selected==='__ALL__';
+ const todayKey=key(new Date());const records=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]').map((x,i)=>({...x,location:locationForVehicle(x.vehicle)||x.location||x.site||'',_index:i})).filter(x=>(!month||String(x.date||'').startsWith(month))).sort((a,b)=>{
+  const vehicleRankForList=v=>{const m=String(v||'').toUpperCase().match(/^(ES|ME)(\\d+)/);return m?(m[1]==='ES'?0:1)*100+Number(m[2]):999;};
+  return (a.date||'').localeCompare(b.date||'')||vehicleRankForList(a.vehicle)-vehicleRankForList(b.vehicle)||(a.start||'').localeCompare(b.start||'')||(a.employeeName||'').localeCompare(b.employeeName||'','de');
+ });
+ const activeStaff=staff.filter(x=>(x.status||'Aktiv')==='Aktiv').length;
+ const siteMatches=x=>{const site=x.location||x.site||locationForVehicle(x.vehicle)||'Ohne Standort';return dutySiteFilters.includes(site);};
+ const filteredRecords=records.filter(siteMatches);
+ const [yy,mm]=month?month.split('-').map(Number):[now.getFullYear(),now.getMonth()+1],first=new Date(yy,mm-1,1),offset=(first.getDay()+6)%7,days=new Date(yy,mm,0).getDate();
+ const shifts=(allEmployeesView?filteredRecords:filteredRecords.filter(x=>x.employeeName===selected));
+
+ const coverageEligible=records.filter(x=>!['Urlaub','Krankheit','Frei','Standby'].includes(String(x.shiftType||''))&&!['Abgesagt','Krankheitsbedingt ausgefallen'].includes(String(x.status||'')));
+ const requiredVehicleStaff=date=>{
+  const day=new Date(date+'T12:00:00').getDay();
+  // Public/company holidays follow the weekend deployment pattern.
+  if(isNrwHoliday(date)||day===0||day===6)return [
+   ['ES01','Tag',1],['ES01','Nacht',1],['ES02','Tag',1],['ES02','Nacht',1],
+   ['ES03','Tag',1],['ME01','Tag',1],['ME01','Nacht',1],['ME02','Tag',1]
+  ];
+  if(day===1||day===2||day===4)return [['ES01','Nacht',1],['ES02','Nacht',1],['ME01','Nacht',1]];
+  if(day===3)return [['ES01','Früh',1],['ES01','Spät',1],['ES02','Früh',1],['ME01','Früh',1],['ME01','Spät',1]];
+  if(day===5)return [['ES01','Früh',1],['ES01','Spät',1],['ES02','Früh',1],['ES02','Spät',1],['ME01','Früh',1],['ME01','Spät',1]];
+  return [];
+ };
+ const normalizeShift=s=>{const v=String(s||'').toLocaleLowerCase('de').replace(/dienst/g,'').trim();if(v.startsWith('fr'))return 'Früh';if(v.startsWith('sp'))return 'Spät';if(v.startsWith('tag'))return 'Tag';if(v.startsWith('nacht'))return 'Nacht';return v};
+ const coverageIssues=[];
+ const nextSevenDates=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);return key(d);});
+ for(const date of nextSevenDates){
+  const expected=requiredVehicleStaff(date);
+  expected.forEach(([vehicle,type,target])=>{
+   const actual=coverageEligible.filter(x=>x.date===date&&String(x.vehicle||'').toUpperCase()===vehicle&&normalizeShift(x.shiftType)===type).length;
+   if(actual!==target)coverageIssues.push({date,vehicle,type,target,actual});
+  });
+ }
+ const coverageMarkup=`<details class="coverage-check ${coverageIssues.length?'has-issues':'ok'}"><summary><span class="coverage-summary-title">${coverageIssues.length?'⚠':'✓'} Besetzungsprüfung</span><span class="coverage-count">${coverageIssues.length?coverageIssues.length+' Abweichung'+(coverageIssues.length===1?'':'en'):'Alles besetzt'}</span></summary><div class="coverage-details">${coverageIssues.length?coverageIssues.map(x=>`<div class="coverage-missing"><b>${esc(formatDate(x.date)||x.date)}</b><span>${x.vehicle} · ${x.type}: ${x.actual}/${x.target} Fahrer ${x.actual<x.target?'(fehlen '+(x.target-x.actual)+')':'(zu viel: '+(x.actual-x.target)+')'}</span></div>`).join(''):'<div class="coverage-foot">Für die nächsten sieben Tage ist die Sollbesetzung vollständig.</div>'}</div><div class="coverage-foot">Prüfung der Sollbesetzung für heute und die nächsten sechs Tage. Urlaub, Krankheit, Frei und Standby zählen nicht als reguläre Besetzung.</div></details>`;
+
+
+ if(teamActiveDate&&!String(teamActiveDate).startsWith(month))teamActiveDate=null;
+ const cells=Array.from({length:offset},()=>'<div class="team-cal-empty"></div>');
+ for(let d=1;d<=days;d++){
+  const date=`${yy}-${String(mm).padStart(2,'0')}-${String(d).padStart(2,'0')}`,items=shifts.filter(x=>x.date===date&&(!allEmployeesView||x.shiftType!=='Urlaub')),options=shiftTypesForDate(date),isOpen=teamActiveDate===date,existing=items.map(x=>x.shiftType);
+  const pending=isOpen&&teamPendingShift&&teamPendingShift.date===date?teamPendingShift.type:null;
+  const choices=isOpen&&!pending&&!allEmployeesView?`<div class="team-shift-choices">${[...options,'Standby','Urlaub','Krankheit','Manuell'].map(t=>`<button type="button" data-team-shift="${esc(t)}" data-team-date="${date}" ${existing.includes(t)?'disabled':''}>${esc(t)}</button>`).join('')}</div>`:'';
+  const vehicleChoices=pending?`<div class="team-vehicle-choices"><small>${esc(pending)} · Fahrzeug wählen</small><div>${['ES01','ES02','ES03','ME01','ME02'].map(v=>`<button type="button" data-team-vehicle="${v}" data-team-date="${date}">${v}</button>`).join('')}<button type="button" class="no-vehicle" data-team-vehicle="" data-team-date="${date}">Ohne</button></div><button type="button" class="team-back" data-team-back="${date}">Zurück</button></div>`:'';
+  const standbyChoices=isOpen&&teamPendingStandby&&teamPendingStandby.date===date?`<div class="team-vehicle-choices"><small>Standby · Standort auswählen</small><div><button type="button" data-standby-site="Essen" data-team-date="${date}">Essen</button><button type="button" data-standby-site="Mettmann" data-team-date="${date}">Mettmann</button></div><button type="button" class="team-back" data-team-back="${date}">Zurück</button></div>`:'';
+  cells.push(`<div class="team-cal-day ${items.length?'has-shift':''} ${isOpen?'active':''}"><button type="button" class="team-cal-date" data-team-date="${date}">${d}${isNrwHoliday(date)?'<span class="team-cal-holiday"> Feiertag</span>':''}</button>${items.map(x=>`<button type="button" class="team-cal-shift ${x.shiftType==='Urlaub'?'team-cal-vacation':''}" data-edit-team-shift="${esc(x.id)}">${allEmployeesView?'<b>'+esc(x.employeeName||'Unbekannt')+'</b> · ':''}${esc(x.shiftType)}${x.start?' · '+esc(x.start)+(x.end?'–'+esc(x.end):''):''}${x.vehicle?' · '+esc(x.vehicle):''}${x.location&&!x.vehicle?' · '+esc(x.location):''}${getDoctorForDuty(x)?' · Arzt: '+esc(getDoctorForDuty(x)):''}</button>`).join('')}${choices}${vehicleChoices}${standbyChoices}</div>`)
+ }
+ const row=x=>`<div class="workrow" style="padding:12px 8px"><div class="workdate">${esc(formatDate(x.date)||'Ohne Datum')}<small>${esc(x.start||'')} ${x.end?'– '+esc(x.end):''}</small></div><div class="workdesc"><b>${esc(x.employeeName||'Mitarbeiter nicht zugeordnet')}</b><div class="muted">${esc(x.shiftType||'Dienst')}${x.vehicle?' · '+esc(x.vehicle):''}${x.location?' · '+esc(x.location):''}${x.assignedDoctor?' · Arzt: '+esc(x.assignedDoctor):''}${x.doctorSwapped?' · getauscht'+(x.replacementDoctor?' → '+esc(x.replacementDoctor):''):''}${x.status?' · '+esc(x.status):''}</div>${x.notes?`<div class="muted">${esc(x.notes)}</div>`:''}</div><div class="doctor-actions"><button class="btn" data-edit-allduty="${x._index}">Bearbeiten</button><button class="btn" data-delete-allduty="${x._index}">Löschen</button></div></div>`;
+ const nextSevenRecords=records.filter(x=>nextSevenDates.includes(String(x.date||'')));
+ const showStandby=$('#showTeamStandby')?$('#showTeamStandby').checked:false;
+ const overviewMonthDates=Array.from({length:days},(_,i)=>`${yy}-${String(mm).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`);
+ const overviewWeekCount=Math.max(1,Math.ceil(overviewMonthDates.length/7));
+ if(overviewWeekOffset>=overviewWeekCount)overviewWeekOffset=overviewWeekCount-1;
+ const overviewVisibleDates=showPastOverview?overviewMonthDates:overviewMonthDates.slice(overviewWeekOffset*7,overviewWeekOffset*7+7);
+ const overviewWeekLabel=overviewVisibleDates.length?`${formatDate(overviewVisibleDates[0])} – ${formatDate(overviewVisibleDates[overviewVisibleDates.length-1])}`:'';
+
+ const overviewSiteMatches=x=>overviewSiteFilters.includes(x.location||x.site||locationForVehicle(x.vehicle)||'Ohne Standort');
+ const overviewBase=records.filter(x=>overviewVisibleDates.includes(String(x.date||''))&&(showStandby||x.shiftType!=='Standby')&&overviewSiteMatches(x));
+ const doctorBook=getDoctorAddressBook().filter(x=>(x.name||'').trim());
+ const doctorAssignments=getDoctorAssignments();
+ const doctorSiteFilter=localStorage.getItem('kvbase_doctorSiteFilter')||'Alle';
+ const doctorVehicles=['ES01','ES02','ES03','ME01','ME02'].filter(v=>doctorSiteFilter==='Alle'||locationForVehicle(v)===doctorSiteFilter).filter(v=>overviewSiteFilters.includes(locationForVehicle(v)));
+ const doctorPlannerVisible=localStorage.getItem('kvbase_showDoctorPlanner')!=='false';
+ const doctorPlannerMarkup=`<div class="doctor-planner ${doctorPlannerVisible?'':'is-hidden'}">${doctorPlannerVisible?`<div class="doctor-planner-tools"><label for="doctorSiteFilter">Standort anzeigen</label><select id="doctorSiteFilter"><option value="Alle" ${doctorSiteFilter==='Alle'?'selected':''}>Alle Standorte</option><option value="Essen" ${doctorSiteFilter==='Essen'?'selected':''}>Essen</option><option value="Mettmann" ${doctorSiteFilter==='Mettmann'?'selected':''}>Mettmann</option></select></div><div class="doctor-planner-grid doctor-date-list">${overviewVisibleDates.map(date=>{const vehicles=doctorVehicles.filter(vehicle=>doctorPeriodsForDate(date,vehicle).length>0);if(!vehicles.length)return '';return `<section class="doctor-date-row"><div class="doctor-date-heading">${esc(formatDate(date)||date)}</div><div class="doctor-vehicle-cards">${vehicles.map(vehicle=>{const periods=doctorPeriodsForDate(date,vehicle);const opts=(selected)=>`<div class="doctor-autocomplete-wrap"><input type="text" class="doctor-plan-select" data-date="${date}" data-vehicle="${vehicle}" data-period="__PERIOD__" value="${esc(selected||'')}" placeholder="Arzt suchen …" autocomplete="off"><div class="doctor-autocomplete-menu" hidden></div></div>`;return `<div class="doctor-vehicle-card"><b class="doctor-vehicle-title">${vehicle}</b>${periods.map(p=>{const assignment=doctorAssignments.find(x=>x.date===date&&x.vehicle===vehicle&&x.period===p.period);return `<label class="doctor-period-field"><span>${p.label}</span>${opts(assignment?.doctorName||'').replace('data-period="__PERIOD__"',`data-period="${p.period}"`)}</label>`}).join('')}</div>`}).join('')}</div></section>`}).join('')}</div>`:''}</div>`;
+ const vacationRecords=records.filter(x=>String(x.date||'').startsWith(month+'-')&&String(x.shiftType||'').toLocaleLowerCase('de')==='urlaub').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.employeeName||'').localeCompare(b.employeeName||''));
+ const shiftOrder=['Tag','Früh','Spät','Nacht kurz','Nacht','Standby','Krankheit'];
+ const shiftRank=s=>{const i=shiftOrder.indexOf(s||'Dienst');return i<0?99:i};
+ const vehicleRank=v=>{const m=String(v||'').toUpperCase().match(/^(ES|ME)(\d+)/);return m?(m[1]==='ES'?0:1)*100+Number(m[2]):999};
+ const dateGroups={};
+ overviewBase.filter(x=>x.shiftType!=='Urlaub').forEach(x=>{(dateGroups[x.date||'Ohne Datum']??=[]).push(x)});
+ // Fehlende Soll-Dienste werden als leere, rot markierte Zeilen ergänzt.
+ overviewVisibleDates.forEach(date=>{
+   const existing=dateGroups[date]||[];
+   const expected=requiredVehicleStaff(date);
+   expected.forEach(([vehicle,type,target])=>{
+     const vehicleLocation=locationForVehicle(vehicle)||(vehicle.startsWith('ES')?'Essen':'Mettmann');
+     if(!overviewSiteFilters.includes(vehicleLocation))return;
+     const actual=existing.filter(x=>String(x.vehicle||'').toUpperCase()===vehicle&&normalizeShift(x.shiftType)===type).length;
+     for(let n=actual;n<target;n++){
+       (dateGroups[date]??=[]).push({_isVacancy:true,date,vehicle,shiftType:type,location:vehicleLocation,start:'',end:''});
+     }
+   });
+ });
+ const overview=Object.keys(dateGroups).filter(d=>overviewVisibleDates.includes(d)).sort((a,b)=>a.localeCompare(b)).map(dateKey=>{
+   const byShift={};dateGroups[dateKey].forEach(x=>{(byShift[x.shiftType||'Dienst']??=[]).push(x)});
+   const shiftSections=Object.keys(byShift).sort((a,b)=>shiftRank(a)-shiftRank(b)||a.localeCompare(b,'de')).map(shiftName=>{
+     const items=byShift[shiftName].sort((a,b)=>vehicleRank(a.vehicle)-vehicleRank(b.vehicle)||(a.start||'').localeCompare(b.start||'')||(a.employeeName||'').localeCompare(b.employeeName||'','de'));
+     return `<section class="team-overview-group"><div class="team-overview-grouphead"><b>${esc(shiftName)}</b><small>${items.filter(x=>!x._isVacancy).length} besetzt · ${items.filter(x=>x._isVacancy).length} offen</small></div><div class="team-overview-compact">${items.map(x=>x._isVacancy?`<div class="team-overview-compactrow vacancy-row"><span>${esc(x.vehicle)}</span><b class="vacancy-name">Unbesetzt</b><span>${esc(x.shiftType)}</span><span>${esc(x.location||'Standort nicht zugeordnet')}</span><span class="team-doctor-assignment">${esc(getDoctorForDuty({date:x.date,vehicle:x.vehicle,start:({'Tag':'07:00','Nacht':'19:00','Früh':'13:00','Spät':'22:00','Nacht kurz':'19:00'}[x.shiftType]||''),end:({'Tag':'19:00','Nacht':'07:00','Früh':'22:00','Spät':'07:00','Nacht kurz':'01:00'}[x.shiftType]||'')}))}</span><span class="vacancy-mark">FEHLT</span></div>`:`<div class="team-overview-compactrow"><span>${esc(x.vehicle||'')}</span><b>${esc(x.employeeName||'Unbekannt')}</b><span>${x.start?esc(x.start)+'–'+esc(x.end||''):''}</span><span>${esc(x.location||locationForVehicle(x.vehicle)||'Ohne Standort')}</span><span class="team-doctor-assignment">${getDoctorForDuty(x)?'<b>'+esc(getDoctorForDuty(x))+'</b>':''}</span><button class="btn" data-edit-allduty="${x._index}">Bearbeiten</button></div>`).join('')}</div></section>`;
+   }).join('');
+   return `<div class="team-overview-dategroup"><div class="team-overview-datehead">${esc(formatDate(dateKey)||dateKey)}</div>${shiftSections}</div>`;
+ }).join('');
+ const vacancyCount=Object.values(dateGroups).flat().filter(x=>x._isVacancy).length;
+ const coverageSummary=vacancyCount?`<span class="overview-vacancy-alert">⚠ ${vacancyCount} unbesetzte Dienste</span>`:`<span class="overview-vacancy-ok">✓ Sollbesetzung vollständig</span>`;
+ const vacationGroups=[];
+ vacationRecords.forEach(x=>{
+   const key=(x.employeeName||'Unbekannt')+'||'+(x.location||'');
+   let group=vacationGroups.find(g=>g.key===key&&(()=>{const last=new Date(g.days[g.days.length-1].date+'T12:00:00');const next=new Date(x.date+'T12:00:00');return Math.round((next-last)/86400000)===1;})());
+   if(!group){group={key,employeeName:x.employeeName||'Unbekannt',location:x.location||'',days:[]};vacationGroups.push(group);}
+   group.days.push(x);
+ });
+ const vacationSection=vacationGroups.length?`<section class="team-overview-group vacation-group"><div class="team-overview-grouphead"><b>Urlaub</b><small>${vacationRecords.length} Tage · ${vacationGroups.length} Zeiträume</small></div><div class="team-overview-compact">${vacationGroups.map(g=>{const first=g.days[0],last=g.days[g.days.length-1];const range=g.days.length>1?formatDate(first.date)+' – '+formatDate(last.date):formatDate(first.date);return `<div class="team-overview-compactrow vacation-compactrow"><span>${esc(range)}</span><b>${esc(g.employeeName)}</b><span>${g.days.length} ${g.days.length===1?'Tag':'Tage'}</span><span>${esc(g.location)}</span><button class="btn" data-edit-allduty="${first._index}" title="Ersten Urlaubstag bearbeiten">Bearbeiten</button></div>`}).join('')}</div></section>`:'';
+ $('#view').innerHTML=`<div class="head"><div><div class="eyebrow">STANDORT · DIENSTPLANUNG</div><h1>Dienstübersicht</h1><div class="sub">${allEmployeesView?'Gesamtplan: Alle Mitarbeiter und ihre eingetragenen Dienste im Monatskalender.':'Mitarbeiter auswählen und die passende Schicht direkt im Kalender anklicken.'}</div></div></div><div class="panel team-calendar-panel"><div class="team-calendar-collapse-head"><b>Dienstkalender</b><button type="button" class="btn" id="toggleTeamCalendar" aria-expanded="${!teamCalendarCollapsed}">${teamCalendarCollapsed?'Kalender ausklappen':'Kalender einklappen'}</button></div><div id="teamCalendarContent" ${teamCalendarCollapsed?'hidden':''}><div class="toolbar"><label for="dutyEmployeeSearch">Mitarbeiter suchen</label><input id="dutyEmployeeSearch" type="search" placeholder="Name eingeben …" autocomplete="off" style="max-width:190px"><label>Mitarbeiter</label><select id="allDutyEmployee"><option value="__ALL__" ${allEmployeesView?'selected':''}>Alle Mitarbeiter anzeigen</option><option value="">Mitarbeiter auswählen</option>${selectableStaff.map(x=>{let n=x.firstName+' '+x.lastName;return `<option value="${esc(n)}" ${selected===n?'selected':''}>${esc(n)}${x.status==='Nicht aktiv'?' · nicht aktiv':''}</option>`}).join('')}</select><label class="inline-check"><input type="checkbox" id="showInactiveDutyStaff" ${showInactiveDutyStaff?'checked':''}> Nicht aktive anzeigen</label><span class="spacer"></span><div class="site-filter-box"><b>Standort anzeigen</b><label><input type="checkbox" class="duty-site-filter" value="Essen" ${dutySiteFilters.includes('Essen')?'checked':''}> Essen</label><label><input type="checkbox" class="duty-site-filter" value="Mettmann" ${dutySiteFilters.includes('Mettmann')?'checked':''}> Mettmann</label><label><input type="checkbox" class="duty-site-filter" value="Ohne Standort" ${dutySiteFilters.includes('Ohne Standort')?'checked':''}> Ohne Standort</label></div><label>Monat</label><div class="month-nav-control"><button type="button" class="btn month-nav-arrow" id="allDutyPrevMonth" aria-label="Vorheriger Monat" title="Vorheriger Monat">‹</button><input id="allDutyMonth" type="month" value="${month}"><button type="button" class="btn month-nav-arrow" id="allDutyNextMonth" aria-label="Nächster Monat" title="Nächster Monat">›</button></div></div><div class="team-calendar"><div class="team-cal-head">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span>${x}</span>`).join('')}</div><div class="team-cal-grid">${cells.join('')}</div><div class="muted" style="margin-top:10px">${allEmployeesView?'Gesamtansicht: Alle Dienste sind nach Datum und Mitarbeiter im Kalender eingetragen. Einen Dienst anklicken, um ihn zu bearbeiten. Zum Eintragen neuer Dienste bitte einen einzelnen Mitarbeiter auswählen.':'Tag anklicken, Schicht auswählen und anschließend direkt im Tagesfeld das Fahrzeug antippen. „Ohne“ speichert die Schicht ohne Fahrzeug. Krankheit und Urlaub können als eigene Einträge direkt im Tagesfeld erfasst werden.'}</div></div></div></div><details class="vacation-details vacation-between-panels"><summary>Urlaubsübersicht · ${vacationRecords.length} Tage · ${vacationGroups.length} Zeiträume</summary><div class="team-overview team-overview-vacation">${vacationSection||'<section class="team-overview-group vacation-group"><div class="team-overview-grouphead"><b>Urlaub</b><small>Keine Einträge</small></div></section>'}</div></details><div class="panel" style="margin-top:16px"><div class="team-overview-columns"><section class="overview-left-column"><div class="overview-column-heading"><div class="overview-column-title"><b>Monatsübersicht · alle Mitarbeiter</b>${coverageSummary}<div class="overview-week-nav"><button type="button" class="btn" id="overviewToday" title="Zur heutigen Woche springen">Heute</button><button type="button" class="btn" id="overviewPrevWeek" aria-label="Vorherige Woche" title="Vorherige Woche" ${showPastOverview||overviewWeekOffset===0?'disabled':''}>‹</button><span>${showPastOverview?'Gesamter Monat':overviewWeekLabel}</span><button type="button" class="btn" id="overviewNextWeek" aria-label="Nächste Woche" title="Nächste Woche" ${showPastOverview||overviewWeekOffset>=overviewWeekCount-1?'disabled':''}>›</button></div><label class="overview-site-select"><span>Standort</span><select id="overviewSiteFilter"><option value="Alle" ${overviewSiteFilters.length===3?'selected':''}>Alle Standorte</option><option value="Essen" ${overviewSiteFilters.length===1&&overviewSiteFilters[0]==='Essen'?'selected':''}>Essen</option><option value="Mettmann" ${overviewSiteFilters.length===1&&overviewSiteFilters[0]==='Mettmann'?'selected':''}>Mettmann</option><option value="Ohne Standort" ${overviewSiteFilters.length===1&&overviewSiteFilters[0]==='Ohne Standort'?'selected':''}>Ohne Standort</option></select></label></div><div class="overview-left-options"><label class="inline-check" title="Blendet vergangene Dienste und Arztzuordnungen des ausgewählten Monats ein"><input type="checkbox" id="showPastOverview" ${showPastOverview?'checked':''}> Vergangene Dienste freischalten</label><label class="inline-check"><input type="checkbox" id="showTeamStandby" ${showStandby?'checked':''}> Standby anzeigen</label></div></div><div class="team-overview team-overview-duties">${overview||'<p class="muted" style="padding:14px">Keine regulären Dienste für diese Filterauswahl.</p>'}</div></section><section class="overview-right-column"><div class="overview-column-heading overview-right-heading"><b>Ärztedisposition</b><label class="inline-check"><input type="checkbox" id="toggleDoctorPlanner" ${doctorPlannerVisible?'checked':''}> Ärzte anzeigen</label></div><div class="team-overview team-overview-doctors">${doctorPlannerMarkup}</div></section></div></div>`;
+ const changeDutyMonth=delta=>{const input=$('#allDutyMonth');if(!input||!input.value)return;const [y,m]=input.value.split('-').map(Number);const d=new Date(y,m-1+delta,1);input.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');overviewWeekOffset=0;teamActiveDate=null;teamPendingShift=null;teamPendingStandby=null;renderAllDuties()};
+ const doctorToggle=$('#toggleDoctorPlanner');if(doctorToggle)doctorToggle.onchange=()=>{localStorage.setItem('kvbase_showDoctorPlanner',doctorToggle.checked?'true':'false');renderAllDuties()};
+ const doctorSiteSelect=$('#doctorSiteFilter');if(doctorSiteSelect)doctorSiteSelect.onchange=()=>{localStorage.setItem('kvbase_doctorSiteFilter',doctorSiteSelect.value);renderAllDuties()};
+ const saveDoctorPlan=(input)=>{
+  const assignments=getDoctorAssignments(),{date,vehicle,period}=input.dataset;
+  const idx=assignments.findIndex(x=>x.date===date&&x.vehicle===vehicle&&x.period===period);
+  const name=input.value.trim();
+  if(!name){if(idx>=0)assignments.splice(idx,1);}
+  else{
+   if(!doctorBook.some(d=>d.name===name)){input.value=idx>=0?assignments[idx].doctorName:'';return;}
+   const conflict=assignments.some((x,i)=>i!==idx&&x.date===date&&x.period===period&&x.doctorName===name&&x.vehicle!==vehicle);
+   if(conflict){alert('Dieser Arzt ist in diesem Zeitfenster bereits einem anderen Fahrzeug zugeteilt.');input.value=idx>=0?assignments[idx].doctorName:'';return;}
+   const record={date,vehicle,period,doctorName:name};if(idx>=0)assignments[idx]=record;else assignments.push(record);
+  }
+  localStorage.setItem('kvbase_ArztDienstplan',JSON.stringify(assignments));
+  renderAllDuties();
+ };
+ document.querySelectorAll('.doctor-plan-select').forEach(input=>{
+  const wrap=input.closest('.doctor-autocomplete-wrap'),menu=wrap?.querySelector('.doctor-autocomplete-menu');
+  const hide=()=>{if(menu)menu.hidden=true};
+  const showMatches=()=>{
+   if(!menu)return;
+   const query=input.value.trim().toLocaleLowerCase('de');
+   if(!query){menu.hidden=true;menu.innerHTML='';return;}
+   const matches=doctorBook.filter(d=>(d.name||'').trim().toLocaleLowerCase('de').includes(query)).slice(0,20);
+   menu.innerHTML=matches.length?matches.map(d=>`<button type="button" class="doctor-autocomplete-option" data-doctor-name="${esc(d.name)}">${esc(d.name)}</button>`).join(''):'<div class="doctor-autocomplete-empty">Keine passenden Ärzte gefunden</div>';
+   menu.hidden=false;
+  };
+  input.oninput=showMatches;
+  input.onfocus=showMatches;
+  input.onkeydown=e=>{
+   if(e.key==='Escape'){hide();return;}
+   if(e.key==='Enter'&&menu&&!menu.hidden){
+    const first=menu.querySelector('.doctor-autocomplete-option');
+    if(first){e.preventDefault();input.value=first.dataset.doctorName;saveDoctorPlan(input);}
+   }
+  };
+  if(menu)menu.onpointerdown=e=>{
+   const option=e.target.closest('.doctor-autocomplete-option');
+   if(!option)return;
+   e.preventDefault();input.value=option.dataset.doctorName;hide();saveDoctorPlan(input);
+  };
+  input.onblur=()=>setTimeout(hide,160);
+ });
+ const dutyEmployeeSearch=$('#dutyEmployeeSearch'),dutyEmployeeSelect=$('#allDutyEmployee');
+ if(dutyEmployeeSearch&&dutyEmployeeSelect){
+  const employeeOptions=Array.from(dutyEmployeeSelect.options).map(o=>({value:o.value,text:o.text}));
+  dutyEmployeeSearch.oninput=()=>{
+   const term=dutyEmployeeSearch.value.trim().toLocaleLowerCase('de');
+   const current=dutyEmployeeSelect.value;
+   dutyEmployeeSelect.innerHTML=employeeOptions.filter(o=>!term||o.text.toLocaleLowerCase('de').includes(term)||o.value.toLocaleLowerCase('de').includes(term)).map(o=>`<option value="${esc(o.value)}">${esc(o.text)}</option>`).join('');
+   if(employeeOptions.some(o=>o.value===current)&&Array.from(dutyEmployeeSelect.options).some(o=>o.value===current))dutyEmployeeSelect.value=current;
+   else if(dutyEmployeeSelect.options.length)dutyEmployeeSelect.selectedIndex=0;
+  };
+ }
+ $('#toggleTeamCalendar').onclick=()=>{teamCalendarCollapsed=!teamCalendarCollapsed;renderAllDuties()}; $('#allDutyPrevMonth').onclick=()=>changeDutyMonth(-1);$('#allDutyNextMonth').onclick=()=>changeDutyMonth(1);
+ $('#allDutyMonth').onchange=()=>{overviewWeekOffset=0;teamActiveDate=null;teamPendingShift=null;teamPendingStandby=null;renderAllDuties()};$('#allDutyEmployee').onchange=()=>{teamActiveDate=null;teamPendingShift=null;teamPendingStandby=null;renderAllDuties()};$('#showInactiveDutyStaff').onchange=e=>{showInactiveDutyStaff=e.target.checked;teamActiveDate=null;teamPendingShift=null;teamPendingStandby=null;renderAllDuties()};$('#showTeamStandby').onchange=()=>renderAllDuties();$('#showPastOverview').onchange=e=>{showPastOverview=e.target.checked;renderAllDuties()};$('#overviewToday').onclick=()=>{const now=new Date();const todayMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');const monthInput=$('#allDutyMonth');if(monthInput&&monthInput.value!==todayMonth){monthInput.value=todayMonth;overviewWeekOffset=0;teamActiveDate=null;}else{const first=new Date(now.getFullYear(),now.getMonth(),1);overviewWeekOffset=Math.floor((now.getDate()-1)/7);}showPastOverview=false;renderAllDuties()};$('#overviewPrevWeek').onclick=()=>{overviewWeekOffset=Math.max(0,overviewWeekOffset-1);renderAllDuties()};$('#overviewNextWeek').onclick=()=>{overviewWeekOffset=Math.min(overviewWeekCount-1,overviewWeekOffset+1);renderAllDuties()};$('#overviewSiteFilter').onchange=e=>{overviewSiteFilters=e.target.value==='Alle'?['Essen','Mettmann','Ohne Standort']:[e.target.value];renderAllDuties()};document.querySelectorAll('.duty-site-filter').forEach(box=>box.onchange=()=>{dutySiteFilters=Array.from(document.querySelectorAll('.duty-site-filter:checked')).map(x=>x.value);renderAllDuties()});
+ document.querySelectorAll('.team-cal-date').forEach(b=>b.onclick=()=>{if($('#allDutyEmployee').value==='__ALL__'){return;}if(!$('#allDutyEmployee').value){alert('Bitte zuerst einen Mitarbeiter auswählen.');return;}teamActiveDate=teamActiveDate===b.dataset.teamDate?null:b.dataset.teamDate;teamPendingShift=null;teamPendingStandby=null;renderAllDuties()});
+ document.querySelectorAll('[data-team-shift]').forEach(b=>b.onclick=()=>{
+  const type=b.dataset.teamShift,date=b.dataset.teamDate;
+  if(type==='Standby'){teamPendingStandby={date};renderAllDuties();return;}
+  if(type==='Krankheit'||type==='Urlaub'){saveTeamShift($('#allDutyEmployee').value,date,type,'');return;}
+  if(type==='Manuell'){openManualTeamShift($('#allDutyEmployee').value,date);return;}
+  teamPendingShift={date,type};renderAllDuties();
+ });
+ document.querySelectorAll('[data-team-vehicle]').forEach(b=>b.onclick=()=>saveTeamShift($('#allDutyEmployee').value,b.dataset.teamDate,teamPendingShift?.type||'',b.dataset.teamVehicle));
+ document.querySelectorAll('[data-standby-site]').forEach(b=>b.onclick=()=>saveTeamShift($('#allDutyEmployee').value,b.dataset.teamDate,'Standby','',b.dataset.standbySite));
+ document.querySelectorAll('[data-team-back]').forEach(b=>b.onclick=()=>{teamPendingShift=null;teamPendingStandby=null;renderAllDuties()});
+ document.querySelectorAll('[data-edit-team-shift]').forEach(b=>b.onclick=()=>{const list=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]'),i=list.findIndex(x=>x.id===b.dataset.editTeamShift);if(i>=0)openAllDutyForm(i)});
+ document.querySelectorAll('[data-edit-allduty]').forEach(b=>b.onclick=()=>openAllDutyForm(Number(b.dataset.editAllduty)));
+ document.querySelectorAll('[data-delete-allduty]').forEach(b=>b.onclick=()=>{let list=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]');if(confirm('Diesen Dienst wirklich löschen?')){list.splice(Number(b.dataset.deleteAllduty),1);localStorage.setItem('kvbase_AlleDienste',JSON.stringify(list));renderAllDuties()}});
+}
+function locationForVehicle(vehicle){if(!vehicle)return '';const code=String(vehicle).trim().toUpperCase();if(code.startsWith('ES'))return 'Essen';if(code.startsWith('ME'))return 'Mettmann';return '';}
+function saveTeamShift(employeeName,date,type,vehicle='',location=''){const defaults={Tag:['07:00','19:00'],Nacht:['19:00','07:00'],Früh:['13:00','22:00'],Spät:['22:00','07:00'],'Nacht kurz':['19:00','01:00']},times=defaults[type]||['',''];const list=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]');list.push({id:'staff-'+Date.now(),employeeName,date,shiftType:type,start:times[0],end:times[1],vehicle:type==='Standby'?'':vehicle,location:type==='Standby'?location:locationForVehicle(vehicle),status:'Geplant',notes:''});localStorage.setItem('kvbase_AlleDienste',JSON.stringify(list));teamActiveDate=null;teamPendingShift=null;teamPendingStandby=null;renderAllDuties()}
+function openManualTeamShift(employeeName,date){
+ const overlay=document.createElement('div');overlay.className='modalbg show';
+ overlay.innerHTML=`<div class="modal" style="max-width:470px"><h2>Manuelle Schicht eintragen</h2><p class="muted">${esc(employeeName)} · ${esc(formatDate(date))}</p><form id="manualTeamForm"><div class="form"><div class="field full"><label>Schichtbezeichnung</label><input id="mtLabel" required value="Abweichende Schicht" placeholder="z. B. Verkürzte Nacht"></div><div class="field"><label>Beginn</label><input id="mtStart" type="time" required></div><div class="field"><label>Ende</label><input id="mtEnd" type="time" required></div><div class="field"><label>Standort</label><select id="mtLocation" required><option value="">Standort auswählen</option><option>Essen</option><option>Mettmann</option></select></div><div class="field"><label>Kennzeichen (optional)</label><select id="mtVehicle"><option value="">Kein Fahrzeug zugeordnet</option>${['ES01','ES02','ES03','ME01','ME02'].map(v=>`<option>${v}</option>`).join('')}</select></div></div><div class="actions"><button type="button" class="btn" id="mtCancel">Abbrechen</button><button class="btn primary">Eintragen</button></div></form></div>`;
+ document.body.appendChild(overlay);$('#mtCancel').onclick=()=>overlay.remove();
+ $('#mtVehicle').onchange=()=>{const site=locationForVehicle($('#mtVehicle').value);if(site)$('#mtLocation').value=site;};
+ $('#manualTeamForm').onsubmit=e=>{e.preventDefault();const list=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]'),vehicle=$('#mtVehicle').value;list.push({id:'staff-'+Date.now(),employeeName,date,shiftType:$('#mtLabel').value.trim(),start:$('#mtStart').value,end:$('#mtEnd').value,location:locationForVehicle(vehicle)||$('#mtLocation').value,vehicle,status:'Geplant',notes:'Manuell erfasst'});localStorage.setItem('kvbase_AlleDienste',JSON.stringify(list));overlay.remove();renderAllDuties()};
+}
+function openQuickTeamShift(employeeName,date){
+ const overlay=document.createElement('div');overlay.className='modalbg show';
+ overlay.innerHTML=`<div class="modal" style="max-width:430px"><h2>Schicht eintragen</h2><p class="muted">${esc(employeeName)} · ${esc(formatDate(date))}</p><form id="quickTeamForm"><div class="field"><label>Schichtart</label><select id="qtType" required><option value="">Auswählen</option>${['Tag','Nacht','Früh','Spät','Nacht kurz','Standby','Frei','Urlaub','Krankheit','Sonstiger Dienst'].map(t=>`<option>${t}</option>`).join('')}</select></div><div class="form" style="margin-top:12px"><div class="field"><label>Beginn</label><input id="qtStart" type="time"></div><div class="field"><label>Ende</label><input id="qtEnd" type="time"></div></div><div class="actions"><button type="button" class="btn" id="qtCancel">Abbrechen</button><button class="btn primary">Eintragen</button></div></form></div>`;
+ document.body.appendChild(overlay);const defaults={Tag:['07:00','19:00'],Nacht:['19:00','07:00'],Früh:['13:00','22:00'],Spät:['22:00','07:00'],'Nacht kurz':['19:00','01:00']};
+ $('#qtType').onchange=()=>{const v=defaults[$('#qtType').value]||['',''];$('#qtStart').value=v[0];$('#qtEnd').value=v[1]};
+ $('#qtCancel').onclick=()=>overlay.remove();
+ $('#quickTeamForm').onsubmit=e=>{e.preventDefault();const list=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]'),type=$('#qtType').value;list.push({id:'staff-'+Date.now(),employeeName,date,shiftType:type,start:$('#qtStart').value,end:$('#qtEnd').value,vehicle:'',status:'Geplant',notes:''});localStorage.setItem('kvbase_AlleDienste',JSON.stringify(list));overlay.remove();renderAllDuties()};
+}
+function openAllDutyForm(index=null){
+ const list=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]'),staff=JSON.parse(localStorage.getItem('kvbase_Mitarbeiter')||'[]'),doctors=JSON.parse(localStorage.getItem('kvbase_Ärzte und Adressen')||'[]');
+ const old=index===null?{}:list[index];allDutyEditId=index;
+ const doctorOptions=(value)=>'<option value="">Kein Arzt zugeordnet</option>'+doctors.map(d=>`<option value="${esc(d.name)}" ${value===d.name?'selected':''}>${esc(d.name)}</option>`).join('');
+ const overlay=document.createElement('div');overlay.className='modalbg show';
+ overlay.innerHTML=`<div class="modal record-modal"><h2>${index===null?'Dienst erfassen':'Dienst bearbeiten'}</h2><form id="allDutyForm"><div class="form"><div class="field full"><label>Mitarbeiter</label><select id="adEmployee" required><option value="">Mitarbeiter auswählen</option>${staff.map(x=>{let name=x.firstName+' '+x.lastName;return `<option value="${esc(name)}" ${old.employeeName===name?'selected':''}>${esc(name)}${x.status==='Nicht aktiv'?' · nicht aktiv':''}</option>`}).join('')}</select></div><div class="field"><label>Datum</label><input id="adDate" type="date" required value="${esc(old.date||key(new Date()))}"></div><div class="field"><label>Dienstart</label><select id="adType">${['Tag','Nacht','Früh','Spät','Nacht kurz','Standby','Frei','Urlaub','Krankheit','Sonstiger Dienst'].map(t=>`<option ${old.shiftType===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>Beginn</label><input id="adStart" type="time" value="${esc(old.start||'')}"></div><div class="field"><label>Ende</label><input id="adEnd" type="time" value="${esc(old.end||'')}"></div><div class="field"><label>Standort</label><select id="adLocation"><option value="">Nicht festgelegt</option><option ${old.location==='Essen'?'selected':''}>Essen</option><option ${old.location==='Mettmann'?'selected':''}>Mettmann</option></select></div><div class="field"><label>Fahrzeug (optional)</label><select id="adVehicle"><option value="">Keines</option>${['ES01','ES02','ES03','ME01','ME02'].map(v=>`<option ${old.vehicle===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="field full"><label>Automatisch zugeteilter Arzt</label><input id="adDoctorAuto" readonly value="${esc(getDoctorForDuty({date:old.date,vehicle:old.vehicle,start:old.start,end:old.end}))}" placeholder="Noch kein Arzt für diesen Zeitraum eingetragen"><small class="muted">Wird aus der Ärztedisposition anhand von Datum, Fahrzeug und Uhrzeit übernommen.</small></div><div class="field"><label>Status</label><select id="adStatus">${['Geplant','Durchgeführt','Abgesagt','Krankheitsbedingt ausgefallen'].map(t=>`<option ${old.status===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="field full"><label>Notiz (optional)</label><input id="adNotes" value="${esc(old.notes||'')}" placeholder="z. B. Besonderheiten oder Vertretung"></div></div><div class="actions">${index!==null?'<button type="button" class="btn danger" id="adDelete">Dienst löschen</button>':''}<button type="button" class="btn" id="adCancel">Abbrechen</button><button class="btn primary">Speichern</button></div></form></div>`;
+ document.body.appendChild(overlay);$('#adCancel').onclick=()=>overlay.remove();
+ const refreshAutoDoctor=()=>{$('#adDoctorAuto').value=getDoctorForDuty({date:$('#adDate').value,vehicle:$('#adVehicle').value,start:$('#adStart').value,end:$('#adEnd').value})};
+ ['adDate','adVehicle','adStart','adEnd'].forEach(id=>$('#'+id).addEventListener('change',refreshAutoDoctor));
+ $('#adVehicle').onchange=()=>{const site=locationForVehicle($('#adVehicle').value);if(site)$('#adLocation').value=site;refreshAutoDoctor();};
+ const mappedSite=locationForVehicle(old.vehicle);if(mappedSite)$('#adLocation').value=mappedSite;
+ if(index!==null){$('#adDelete').onclick=()=>{if(confirm('Diesen Dienst wirklich löschen?')){const current=JSON.parse(localStorage.getItem('kvbase_AlleDienste')||'[]');current.splice(index,1);localStorage.setItem('kvbase_AlleDienste',JSON.stringify(current));overlay.remove();renderAllDuties();}};}
+ $('#allDutyForm').onsubmit=e=>{e.preventDefault();const record={id:old.id||('staff-'+Date.now()),employeeName:$('#adEmployee').value,date:$('#adDate').value,shiftType:$('#adType').value,start:$('#adStart').value,end:$('#adEnd').value,vehicle:$('#adVehicle').value,location:locationForVehicle($('#adVehicle').value)||$('#adLocation').value,assignedDoctor:getDoctorForDuty({date:$('#adDate').value,vehicle:$('#adVehicle').value,start:$('#adStart').value,end:$('#adEnd').value}),doctorSwapped:false,replacementDoctor:'',status:$('#adStatus').value,notes:$('#adNotes').value.trim()};if(index===null)list.push(record);else list[index]=record;localStorage.setItem('kvbase_AlleDienste',JSON.stringify(list));overlay.remove();renderAllDuties()};
+}
+$('#nav').onclick=e=>{let b=e.target.closest('[data-page]');if(!b)return;page=b.dataset.page;sub='';document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));render()};
+setInterval(()=>$('#clock').textContent=fmt(new Date(),{day:'2-digit',month:'2-digit',year:'numeric'})+' · '+fmt(new Date(),{hour:'2-digit',minute:'2-digit'}),1000);
+(async()=>{db=await openDB();entries=await all();render()})();
+</script>
+<style>
+.team-overview-doctors .doctor-planner-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;align-content:start}
+.team-overview-doctors .doctor-planner-day{width:100%;box-sizing:border-box}
+.team-overview-doctors .doctor-planner-day> b{white-space:normal}
+</style>
+
+<style>
+/* Doctor disposition: one dated row, with the day's vehicles in adjacent cards */
+.doctor-planner{padding:10px 12px;background:#151e17;border:1px solid #354638;border-radius:10px}
+.doctor-planner-head{margin:0 0 7px}
+.doctor-planner-head>div{display:block}
+.doctor-planner-head small{display:none}
+.doctor-planner-tools{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.doctor-planner-tools label{font-size:10px}
+.doctor-planner-tools select{font-size:10px;padding:4px 6px}
+.doctor-planner-grid.doctor-date-list{display:flex;flex-direction:column;gap:7px;overflow:visible}
+.doctor-date-row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:stretch;padding:7px;background:#1b271e;border:1px solid #344537;border-radius:7px}
+.doctor-date-heading{font-size:11px;font-weight:800;color:#b9d6b7;padding:4px 2px;white-space:nowrap}
+.doctor-vehicle-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;min-width:0}
+.doctor-vehicle-card{min-width:0;padding:6px 7px;background:#17221a;border:1px solid #344537;border-radius:6px}
+.doctor-vehicle-title{display:block;font-size:11px;color:#a6e5a0;margin-bottom:4px}
+.doctor-period-field{display:grid;grid-template-columns:1fr;gap:3px;margin-top:5px;font-size:9px;color:var(--muted)}
+.doctor-period-field select{min-width:0;width:100%;padding:4px;background:#101611;color:var(--text);border:1px solid #405344;border-radius:5px;font-size:10px}
+@media(max-width:760px){
+ .doctor-date-row{grid-template-columns:1fr;gap:5px}
+ .doctor-vehicle-cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+}
+</style>
+
+<style>
+.team-overview-columns{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)!important;
+ gap:8px!important;
+ align-items:start;
+ width:100%;
+}
+.team-overview-columns>.overview-left-column,
+.team-overview-columns>.overview-right-column{min-width:0;width:100%}
+.overview-column-heading{min-height:39px;margin:0 0 8px;padding:8px 10px;background:#151e17;border:1px solid #354638;border-radius:8px}
+.overview-column-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:13px}
+.overview-left-options{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:9px 0}
+.overview-site-select{display:flex;align-items:center;gap:8px;margin:0 0 9px;padding:0;font-size:11px;color:var(--muted)}
+.overview-site-select select{background:#101611;color:var(--text);border:1px solid #405344;border-radius:5px;padding:5px 7px;font-size:11px;min-width:150px}
+.overview-right-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800}
+.overview-right-column .doctor-planner{margin:0!important}
+.team-overview-columns .team-doctor-assignment{white-space:pre-line!important;line-height:1.4}
+@media(max-width:900px){
+ .team-overview-columns{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+}
+</style>
+</body></html>
+<style>
+.team-overview-doctors .doctor-planner-day{min-width:0}
+.team-overview-doctors .doctor-planner-vehicle label{grid-template-columns:1fr;gap:3px}
+.team-overview-doctors .doctor-planner-vehicle select{font-size:10px;max-width:100%}
+.team-overview-doctors .doctor-planner-day> b{white-space:nowrap}
+.doctor-planner-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.doctor-planner-tools label{font-size:11px;color:var(--muted)}
+.doctor-planner-tools select{background:#101611;color:var(--text);border:1px solid #405344;border-radius:5px;padding:5px;font-size:11px}
+@media(max-width:520px){.team-overview-doctors .doctor-planner-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.team-overview-columns .team-overview-duties{max-width:760px;margin-left:0;margin-right:auto}
+.team-overview-columns .team-overview-compactrow{grid-template-columns:52px minmax(125px,165px) 88px minmax(95px,125px) minmax(100px,1fr) auto;gap:6px;padding:5px 7px}
+.team-overview-columns .team-overview-compactrow> b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-overview-columns .team-doctor-assignment{font-weight:800;line-height:1.35;white-space:normal}
+@media(max-width:760px){.team-overview-columns .team-overview-compactrow{grid-template-columns:52px minmax(0,1fr) 82px minmax(0,1fr) auto}.team-overview-columns .team-doctor-assignment{grid-column:2/5}}
+</style>
+
+<style>
+.team-overview-columns{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)!important;
+ gap:8px!important;
+ align-items:start;
+ width:100%;
+}
+.team-overview-columns>.team-overview{
+ min-width:0!important;
+ width:100%!important;
+ max-width:none!important;
+ margin:0!important;
+}
+.team-overview-columns .team-overview-duties{max-width:none!important}
+.team-overview-columns .team-overview-doctors{padding-left:0!important}
+.team-overview-doctors .doctor-planner{margin:0!important}
+@media(max-width:900px){
+ .team-overview-columns{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+}
+</style>
+
+<style>
+.vacation-between-panels{margin:10px 0 14px}
+.vacation-between-panels .team-overview-vacation{max-width:100%;padding:0}
+.vacation-between-panels .team-overview-group{margin:0}
+.team-cal-shift.team-cal-vacation{
+ background:rgba(190,145,55,.18)!important;
+ border:1px solid rgba(220,174,75,.65)!important;
+ color:#f0d18a!important;
+ box-shadow:inset 3px 0 0 #c99a3b;
+}
+.team-cal-shift.team-cal-vacation:hover{background:rgba(190,145,55,.28)!important}
+</style>
